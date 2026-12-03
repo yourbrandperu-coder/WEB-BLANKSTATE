@@ -1,5 +1,26 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { PACKS } from '../data/packs';
+
+// ── "Así se usa": fotos con la ropa puesta → packs que lleva cada foto ──
+const COVERS: Record<string, string> = {
+  'basicos': 'PACK%20BASICOS.webp', 'dama': 'PACK%20DAMA.webp', 'acid-wash': 'PACK%20ACID%20WASH.webp',
+  'hoodies': 'PACK%20HOODIES.webp', 'pima': 'PACK%20PIMA.webp', 'medium-cotton': 'PACK%20280G.webp',
+  'high-cotton': 'PACK%20320%20GRAMOS.webp', 'invierno': 'PACK%20OUTFIT%20INVIERNO.webp',
+};
+const GALERIA = [
+  { img: '/BRANDING/banners/asi-se-usa/01.webp', cap: 'Abriga sin pesar.', packs: ['hoodies', 'invierno'] },
+  { img: '/BRANDING/banners/asi-se-usa/02.webp', cap: 'Boxy, con cuerpo.', packs: ['high-cotton', 'invierno'] },
+  { img: '/BRANDING/banners/asi-se-usa/03.webp', cap: 'El mismo básico, dos formas de llevarlo.', packs: ['basicos', 'dama'] },
+  { img: '/BRANDING/banners/asi-se-usa/04.webp', cap: 'Domingo sin pensar qué ponerse.', packs: ['hoodies', 'invierno'] },
+  { img: '/BRANDING/banners/cel-3.webp', cap: 'Para la oficina, igual de cómodo.', packs: ['pima'] },
+  { img: '/BRANDING/banners/cel-1.webp', cap: 'El look de invierno, completo.', packs: ['invierno', 'hoodies'] },
+];
+const bySlug = Object.fromEntries(Object.values(PACKS).map(p => [p.slug, p]));
+const galeriaData = GALERIA.map(g => ({
+  img: g.img, cap: g.cap,
+  packs: g.packs.map(s => ({ slug: s, name: bySlug[s].name, price: bySlug[s].price, qty: bySlug[s].qty, cover: `/BRANDING/banners/NUEVOS/FINALES/${COVERS[s]}` })),
+}));
 ---
 <Layout
   navVariant="editorial"
@@ -185,6 +206,46 @@ import Layout from '../layouts/Layout.astro';
         text-decoration: none; transition: background 0.2s; white-space: nowrap;
       }
       .btn-ver-pack-card:hover { background: var(--g1); }
+
+      /* ── ASÍ SE USA ── (mismo estilo de título que "Más vendidos.") */
+      .gal-section { padding: 80px 0 88px; overflow: hidden; }
+      @media (max-width: 900px) { .gal-section { padding: 56px 0 64px; } }
+      .gal-wrap { overflow: hidden; }
+      .gal-track { display: flex; gap: 10px; width: max-content; animation: gal-move 60s linear infinite; padding-left: 48px; }
+      @media (max-width: 680px) { .gal-track { padding-left: 20px; gap: 8px; } }
+      .gal-wrap:hover .gal-track { animation-play-state: paused; }
+      @keyframes gal-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      @media (prefers-reduced-motion: reduce) { .gal-track { animation: none; } .gal-wrap { overflow-x: auto; } }
+      .gal-item { width: 260px; aspect-ratio: 3/4; overflow: hidden; background: var(--g1); cursor: pointer; border: 0; padding: 0; flex: none; }
+      @media (max-width: 680px) { .gal-item { width: 46vw; } }
+      .gal-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.16,1,.3,1); }
+      .gal-item:hover img { transform: scale(1.04); }
+    </style>
+    <style is:global>
+      /* Ventana de "Así se usa": global porque su contenido se arma por JS */
+      .gal-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(8,8,8,.72); display: none; align-items: center; justify-content: center; padding: 24px; }
+      .gal-modal.open { display: flex; }
+      .gal-modal-box { background: var(--white); display: grid; grid-template-columns: 1.15fr 1fr; width: min(880px, 100%); max-height: calc(100vh - 48px); overflow: hidden; border-radius: 6px; position: relative; }
+      .gal-modal-photo { background: var(--g1); min-height: 0; }
+      .gal-modal-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .gal-modal-info { padding: 32px 28px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+      .gal-modal-handle { font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+      .gal-modal-cap { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 28px; line-height: 1.1; }
+      .gal-modal-lbl { font-size: 10px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: #8a8a8a; margin-top: 6px; }
+      .gal-tagged { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid #D6D6D6; border-radius: 6px; text-decoration: none; color: var(--black); transition: border-color .2s; }
+      .gal-tagged:hover { border-color: var(--black); }
+      .gal-tagged img { width: 54px; height: 68px; object-fit: cover; display: block; }
+      .gal-tagged b { display: block; font-size: 13px; font-weight: 500; }
+      .gal-tagged span { font-size: 12px; font-weight: 300; color: #6E6E6E; }
+      .gal-tagged i { margin-left: auto; font-style: normal; font-size: 12px; padding-right: 6px; }
+      .gal-wa-btn { display: block; text-align: center; background: #1f7a4d; color: #fff; text-decoration: none; padding: 15px; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; margin-top: auto; }
+      .gal-modal-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(246,246,246,.9); cursor: pointer; font-size: 14px; z-index: 2; }
+      @media (max-width: 720px) {
+        .gal-modal { padding: 0; align-items: flex-end; }
+        .gal-modal-box { display: block; max-height: 92vh; border-radius: 14px 14px 0 0; overflow-y: auto; }
+        .gal-modal-photo { height: 50vh; }
+        .gal-modal-info { padding: 22px 20px 28px; overflow: visible; }
+      }
     </style>
   </Fragment>
 
@@ -343,7 +404,62 @@ import Layout from '../layouts/Layout.astro';
       </a>
     </div>
   </section>
+
+  <!-- ── ASÍ SE USA ── -->
+  <section class="gal-section" id="asi-se-usa">
+    <div class="best-header reveal">
+      <h2 class="best-title">Así se usa.</h2>
+    </div>
+    <div class="gal-wrap">
+      <div class="gal-track">
+        {[...galeriaData, ...galeriaData].map((g, i) => (
+          <button class="gal-item" data-i={i % galeriaData.length} aria-label={g.cap} aria-hidden={i >= galeriaData.length ? 'true' : undefined} tabindex={i >= galeriaData.length ? -1 : undefined}>
+            <img src={g.img} alt="" loading="lazy" />
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="gal-modal" id="gal-modal" role="dialog" aria-modal="true">
+    <div class="gal-modal-box">
+      <button class="gal-modal-close" id="gal-modal-close" aria-label="Cerrar">✕</button>
+      <div class="gal-modal-photo"><img alt="" id="gal-modal-img" /></div>
+      <div class="gal-modal-info" id="gal-modal-info"></div>
+    </div>
+  </div>
 </Layout>
+
+<script define:vars={{ galeriaData }}>
+  // ── ASÍ SE USA: modal con los packs que lleva la foto ──
+  (function() {
+    const modal = document.getElementById('gal-modal');
+    if (!modal) return;
+    const close = () => { modal.classList.remove('open'); document.body.style.overflow = ''; };
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+    document.getElementById('gal-modal-close').addEventListener('click', close);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    document.querySelectorAll('.gal-item').forEach(btn => btn.addEventListener('click', () => {
+      const g = galeriaData[+btn.dataset.i];
+      document.getElementById('gal-modal-img').src = g.img;
+      const tagged = g.packs.map(p => `
+        <a class="gal-tagged" href="/packs/${p.slug}">
+          <img src="${p.cover}" alt="">
+          <div><b>${p.name}</b><span>${p.price} · ${p.qty}</span></div>
+          <i>Ver →</i>
+        </a>`).join('');
+      const msg = encodeURIComponent(`Hola, vi esta foto en la web y me interesa: ${g.packs.map(p => p.name).join(' / ')}. ¿Me mandas info?`);
+      document.getElementById('gal-modal-info').innerHTML = `
+        <span class="gal-modal-handle">@blankstate.pe</span>
+        <p class="gal-modal-cap">${g.cap}</p>
+        <p class="gal-modal-lbl">Lleva puesto</p>
+        ${tagged}
+        <a class="gal-wa-btn" href="https://wa.me/51942418379?text=${msg}" target="_blank" rel="noopener">Pedir por WhatsApp</a>`;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }));
+  })();
+</script>
 
 <script>
   // ── HERO DARK BG ──

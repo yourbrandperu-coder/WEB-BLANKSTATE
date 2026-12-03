@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { PACKS, FITS, DISABLED_FITS, FIT_PHOTOS, UNIT_PHOTOS, SIZE_GUIDES, getPackBySlug } from '../../data/packs';
+import { PACKS, FITS, DISABLED_FITS, FIT_PHOTOS, UNIT_PHOTOS, SIZE_GUIDES, PACK_DETAILS, SHIPPING_INFO, getPackBySlug } from '../../data/packs';
 import { buildInfoHtml, getInitialVisualHtml } from '../../utils/renderProduct';
 
 export function getStaticPaths() {
@@ -21,6 +21,8 @@ const pageData = {
   fitPhotos:    FIT_PHOTOS[packNum]    ?? {},
   unitPhotos:   UNIT_PHOTOS[packNum]   ?? {},
   sizeGuide:    SIZE_GUIDES[packNum]   ?? null,
+  details:      PACK_DETAILS[pack.slug] ?? [],
+  shipping:     SHIPPING_INFO,
 };
 
 // Estado inicial pintado en el HTML estático (mismo que produce el script
@@ -97,11 +99,13 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       .unit-row { padding: 16px 0; border-bottom: 1px solid var(--g1); }
       .unit-row:last-child { border-bottom: none; }
       .unit-row-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--g3); margin-bottom: 8px; font-weight: 500; }
-      .unit-colors-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-      .unit-color-dot { width: 26px; height: 26px; border-radius: 50%; border: none; box-shadow: 0 0 0 1.5px var(--g2); cursor: pointer; transition: box-shadow 0.2s, transform 0.15s var(--spring); padding: 0; flex-shrink: 0; }
-      .unit-color-dot:hover { box-shadow: 0 0 0 2px var(--g4); transform: scale(1.06); }
-      .unit-color-dot.active { box-shadow: 0 0 0 2.5px var(--black); transform: scale(1.1); }
-      .unit-color-name { font-size: 11px; color: var(--g4); letter-spacing: 0.05em; display: block; margin-bottom: 10px; }
+      /* Colores: cuadros chicos, nombre arriba, línea bajo el elegido */
+      .unit-colors-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+      .unit-color-dot { position: relative; width: 16px; height: 16px; border-radius: 0; border: none; box-shadow: inset 0 0 0 1px rgba(8,8,8,0.08); cursor: pointer; transition: opacity 0.2s; padding: 0; flex-shrink: 0; }
+      .unit-color-dot::after { content: ""; position: absolute; inset: -6px; } /* zona de toque más grande, sin cambiar lo que se ve */
+      .unit-color-dot:hover { opacity: 0.75; }
+      .unit-color-dot.active::before { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1.5px; background: var(--black); }
+      .unit-color-name { font-size: 12px; color: #3a3a3a; display: block; margin: 2px 0 10px; }
       .unit-fit-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
       .unit-fit-btn { height: 40px; border: 1px solid var(--g2); background: none; color: var(--g4); font-family: var(--sans); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; cursor: pointer; transition: border-color 0.2s, color 0.2s, background 0.2s; padding: 0 14px; }
       .unit-fit-btn:hover { border-color: var(--black); color: var(--black); }
@@ -112,15 +116,71 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       .unit-size-btn:hover { border-color: var(--black); color: var(--black); }
       .unit-size-btn.active { border-color: var(--black); background: var(--black); color: var(--white); }
 
-      /* ── SIZE GUIDE ── */
-      .size-guide-wrap { margin-bottom: 20px; }
-      .size-guide-question { font-size: 13px; color: var(--g4); font-weight: 300; margin-bottom: 5px; line-height: 1.5; }
-      .size-guide-toggle { background: none; border: none; border-bottom: 1px solid var(--g2); font-family: var(--sans); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--g3); cursor: pointer; padding: 0 0 2px; display: inline-flex; align-items: center; gap: 5px; transition: color 0.2s, border-color 0.2s; }
-      .size-guide-toggle:hover { color: var(--black); border-color: var(--black); }
-      .size-guide-toggle-arrow { font-size: 10px; transition: transform 0.25s var(--ease); display: inline-block; }
-      .size-guide-toggle.open .size-guide-toggle-arrow { transform: rotate(180deg); }
-      .size-guide-panel { max-height: 0; overflow: hidden; transition: max-height 0.4s var(--ease); }
-      .size-guide-panel.open { max-height: 520px; margin-top: 14px; }
+      /* ── BLOQUE DE COMPRA ── */
+      .info-eta { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 300; color: #3a3a3a; margin: 0 0 12px; }
+      .info-eta::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #79c39a; flex: none; }
+      .info-chip { display: inline-block; margin: 14px 0 0; padding: 9px 14px; background: var(--g1); font-size: 12px; font-weight: 300; color: #3a3a3a; align-self: flex-start; }
+      .info-rows { margin-top: 34px; border-top: 1px solid #E2E2E2; }
+      .info-row { width: 100%; display: flex; justify-content: space-between; align-items: center; background: none; border: 0; border-bottom: 1px solid #E2E2E2; padding: 18px 2px; cursor: pointer; font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--black); text-align: left; }
+      .info-row i { font-style: normal; font-size: 20px; font-weight: 300; line-height: 1; transition: transform 0.25s; }
+      .info-row:hover i { transform: rotate(90deg); }
+
+      /* ── PANEL LATERAL (Detalles / Guía / Envíos) ── */
+      .drawer { position: fixed; inset: 0; z-index: 9500; background: rgba(8,8,8,0); pointer-events: none; transition: background 0.35s; }
+      .drawer.open { background: rgba(8,8,8,0.45); pointer-events: auto; }
+      .drawer-panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--white); padding: 48px 44px; overflow-y: auto; transform: translateX(100%); transition: transform 0.45s cubic-bezier(.16,1,.3,1); box-sizing: border-box; }
+      .drawer.open .drawer-panel { transform: none; }
+      .drawer-close { position: absolute; top: 22px; right: 22px; width: 40px; height: 40px; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--black); }
+      .drawer-title { font-family: var(--sans); font-weight: 700; font-size: clamp(44px, 6vw, 64px); line-height: 1; letter-spacing: -0.03em; margin: 28px 0 40px; color: var(--black); }
+      .drawer-sub { font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: #8a8a8a; margin: 0 0 14px; }
+      .drawer-dl { margin: 0; border-top: 1px solid #E2E2E2; }
+      .drawer-dl div { display: grid; grid-template-columns: 130px 1fr; gap: 18px; padding: 18px 0; border-bottom: 1px solid #E2E2E2; }
+      .drawer-dl dt { font-size: 13px; font-weight: 600; color: var(--black); }
+      .drawer-dl dd { margin: 0; font-size: 14px; font-weight: 300; line-height: 1.5; color: #3a3a3a; }
+      .drawer .size-guide-table { font-size: 13px; }
+      .drawer .size-guide-table th { font-size: 10px; letter-spacing: 0.14em; color: #8a8a8a; padding: 10px 10px 10px 0; border-bottom: 1px solid #E2E2E2; }
+      .drawer .size-guide-table td { padding: 12px 10px 12px 0; color: #3a3a3a; font-size: 13px; border-bottom: 1px solid var(--g1); }
+      .drawer .size-guide-note, .drawer .size-guide-disclaimer { font-size: 12px; color: #8a8a8a; margin: 0 0 12px; }
+      .drawer .size-guide-disclaimer { margin-top: 12px; }
+      @media (max-width: 680px) {
+        .drawer-panel { top: auto; height: 86vh; width: 100%; border-radius: 16px 16px 0 0; padding: 32px 22px 40px; transform: translateY(100%); }
+        .drawer-title { margin: 8px 0 28px; padding-right: 44px; font-size: 38px; }
+        .drawer-close { top: 14px; right: 12px; }
+        .drawer-dl div { grid-template-columns: 96px 1fr; gap: 12px; }
+      }
+
+      /* ── MINI CARRUSEL POR COLOR (prenda sola primero + fotos con modelo) ── */
+      .product-visual .visual-gallery, .product-visual .gallery-nav-btn, .product-visual .gallery-counter-pill { visibility: hidden; }
+      @media (min-width: 901px) { .product-visual { height: min(calc(100vh - 160px), 760px); top: 96px; margin-top: 32px; } }
+      .pgal { position: absolute; inset: 0; z-index: 7; background: #F2F2F2; display: grid; grid-template-columns: 84px 1fr; }
+      .pgal-thumbs { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 0 12px 0 16px; }
+      .pgal-th { padding: 0; border: 0; background: #e6e6e6; cursor: pointer; aspect-ratio: 3/4; width: 52px; position: relative; opacity: .8; transition: opacity .25s; }
+      .pgal-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .pgal-th.on, .pgal-th:hover { opacity: 1; }
+      .pgal-th.on::after { content: ""; position: absolute; right: -9px; top: 0; bottom: 0; width: 1.5px; background: var(--black); }
+      .pgal-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+      .pgal-track::-webkit-scrollbar { display: none; }
+      .pgal-slide { flex: 0 0 100%; scroll-snap-align: start; height: 100%; }
+      .pgal-slide img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; cursor: zoom-in; }
+      .pgal-slide.sola { display: flex; align-items: center; justify-content: center; background: #ECECEC; }
+      .pgal-slide.sola img {
+        width: 72%; height: 72%; object-fit: contain; object-position: center;
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+        -webkit-mask-composite: source-in;
+        mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+        mask-composite: intersect;
+      }
+      .pgal-dots { display: none; }
+      @media (max-width: 900px) {
+        .pgal { grid-template-columns: 1fr; }
+        .pgal-thumbs { display: none; }
+        .pgal-slide.sola img { width: 92%; height: 80%; }
+        .pgal-dots { display: flex; gap: 6px; position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); }
+        .pgal-dots i { width: 18px; height: 2px; background: rgba(8,8,8,.25); }
+        .pgal-dots i.on { background: var(--black); }
+      }
+
+      /* ── TABLA DE TALLAS (dentro del panel) ── */
       .size-guide-note { font-size: 11px; color: var(--g3); margin-bottom: 10px; font-weight: 300; letter-spacing: 0.02em; }
       .size-guide-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
       .size-guide-table th { font-size: 9.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--g3); font-weight: 500; padding: 6px 10px 6px 0; text-align: left; border-bottom: 1px solid var(--g1); }
@@ -180,6 +240,15 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
     <div class="product-visual" id="product-visual" set:html={visualHtml}></div>
     <div class="product-info"  id="product-info"  set:html={infoHtml}></div>
   </main>
+
+  <!-- PANEL LATERAL: Detalles / Guía de tallas / Envíos y cambios -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <button class="drawer-close" id="drawer-close" aria-label="Cerrar">✕</button>
+      <h2 class="drawer-title" id="drawer-title"></h2>
+      <div class="drawer-body" id="drawer-body"></div>
+    </div>
+  </div>
 
   <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox">
@@ -462,11 +531,11 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       let rowHtml = `<div class="unit-row" data-unit="${ui}">`;
       rowHtml += `<p class="unit-row-label">${label}</p>`;
       if (unitColors) {
-        rowHtml += `<div class="unit-colors-row" id="unit-colors-row-${ui}">`;
+        rowHtml += `<span class="unit-color-name" id="unit-color-name-${ui}">${unitColors[0].name}</span><div class="unit-colors-row" id="unit-colors-row-${ui}">`;
         unitColors.forEach((c, ci) => {
           rowHtml += `<button class="unit-color-dot${ci===0?' active':''}" style="background:${c.hex}" data-unit="${ui}" data-color="${ci}" aria-label="${c.name}" title="${c.name}"></button>`;
         });
-        rowHtml += `</div><span class="unit-color-name" id="unit-color-name-${ui}">${unitColors[0].name}</span>`;
+        rowHtml += `</div>`;
       }
       if (uFitOptions.length > 0) {
         const disabledFits = DISABLED_FITS[pack.num] || [];
@@ -489,20 +558,10 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       unitsSection = `<p class="info-colors-note">${pack.colorsNote}</p>` + unitsSection;
     }
 
-    let guideHtml = '';
-    if (guide) {
-      const initialData = guide.byFit
-        ? (guide.byFit[fitOptions[0]] || Object.values(guide.byFit)[0])
-        : guide;
-      guideHtml = `
-        <div class="size-guide-wrap">
-          <p class="size-guide-question">¿No sabes qué talla te quedará mejor?</p>
-          <button class="size-guide-toggle" id="size-guide-toggle">Consulta aquí <span class="size-guide-toggle-arrow">▾</span></button>
-          <div class="size-guide-panel" id="size-guide-panel">
-            <div class="size-guide-inner" id="size-guide-inner">${buildGuideTableHtml(initialData)}</div>
-          </div>
-        </div>`;
-    }
+    // Misma plantilla que buildBuyBlockHtml() en utils/renderProduct.ts
+    const infoRows = [['det', 'Detalles']];
+    if (guide) infoRows.push(['guia', 'Guía de tallas']);
+    infoRows.push(['env', 'Envíos y cambios']);
 
     el.innerHTML = `
       <p class="info-tag">${tagLine}</p>
@@ -513,11 +572,35 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
         <span class="info-qty">${pack.qty}</span>
       </div>
       <div class="units-section">${unitsSection}</div>
-      ${guideHtml}
-      <div class="info-divider"></div>
-      <p class="info-desc">${pack.desc}</p>
       <div class="info-spacer"></div>
-      <button id="btn-add-cart">Agregar al carrito</button>`;
+      <p class="info-eta">Pides hoy y en Lima te llega en 24–48 h</p>
+      <button id="btn-add-cart">Agregar al carrito</button>
+      <p class="info-chip">Envíos a todo el Perú</p>
+      <div class="info-rows">${infoRows.map(([k, t]) => `<button type="button" class="info-row" data-k="${k}"><span>${t}</span><i>+</i></button>`).join('')}</div>`;
+
+    el.querySelectorAll('.info-row').forEach(r => r.addEventListener('click', () => openDrawer(r.dataset.k)));
+
+    // ── PANEL LATERAL ──
+    function openDrawer(k) {
+      const filas = (arr) => `<dl class="drawer-dl">${arr.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
+      let title = '', body = '';
+      if (k === 'det') {
+        title = 'Detalles';
+        body = filas(pageData.details);
+      } else if (k === 'guia') {
+        title = 'Guía de tallas';
+        const fit = unitSelections[0].fit;
+        const g = guide.byFit ? (guide.byFit[fit] || Object.values(guide.byFit)[0]) : guide;
+        body = (fit && guide.byFit ? `<p class="drawer-sub">Corte ${fit}</p>` : '') + buildGuideTableHtml(g);
+      } else {
+        title = 'Envíos y cambios';
+        body = filas(pageData.shipping);
+      }
+      document.getElementById('drawer-title').textContent = title;
+      document.getElementById('drawer-body').innerHTML = body;
+      document.getElementById('drawer').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
 
     // Cambiar de color en una unidad debe mostrar la galería de ESA unidad
     // (hoodie vs pantalón tienen fotos distintas) — no la última que haya
@@ -604,15 +687,6 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
     }
     bindSizeBtns(el);
 
-    const toggleBtn = document.getElementById('size-guide-toggle');
-    const panel = document.getElementById('size-guide-panel');
-    if (toggleBtn && panel) {
-      toggleBtn.addEventListener('click', () => {
-        const open = panel.classList.toggle('open');
-        toggleBtn.classList.toggle('open', open);
-      });
-    }
-
     const addCartBtn = document.getElementById('btn-add-cart');
     if (addCartBtn) {
       addCartBtn.addEventListener('click', () => {
@@ -645,6 +719,91 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
   }
   renderInfo(PACK);
   document.querySelectorAll('a, button').forEach(attachCursor);
+
+  // ── PANEL LATERAL: cerrar ──
+  const drawer = document.getElementById('drawer');
+  function closeDrawer() { drawer.classList.remove('open'); document.body.style.overflow = ''; }
+  drawer.addEventListener('click', e => { if (e.target === drawer) closeDrawer(); });
+  document.getElementById('drawer-close').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer(); });
+
+  // ── MINI CARRUSEL POR COLOR ──
+  // Se monta encima de la galería original (que queda oculta y sigue mandando:
+  // cada vez que cambia la foto activa, se rearma con las fotos de ese color).
+  // Orden: prenda sola primero + hasta 3 con modelo.
+  // Dónde está la foto de prenda sola en cada carpeta de PRODUCTOS/CATALOGO
+  // (revisado a ojo 2026-12-03): por defecto es la última; OVERSIZE-20 siempre
+  // la 3; PANTS cambia por color.
+  const PRENDA_SOLA = {
+    'OVERSIZE-20': 3,
+    'PANTS': { 'Acero': 3, 'Celeste': 1, 'English Blue': 4, 'Guinda': 4, 'Negro': 3, 'Plomo Escolar': 4, 'Plomo Plata': 1, 'Verde Botella': 4 },
+  };
+  function ordenarFotos(srcs) {
+    const m = decodeURIComponent(srcs[0]).match(/CATALOGO\/([^/]+)\/([^/]+)\//);
+    const num = (s) => parseInt((s.match(/\/(\d+)\.\w+(\?|$)/) || [])[1] || '0', 10);
+    let sola = null;
+    if (m) {
+      const r = PRENDA_SOLA[m[1]];
+      sola = typeof r === 'number' ? r : (r && r[m[2]]) || null;
+    }
+    if (!sola) sola = Math.max(...srcs.map(num));
+    const first = srcs.filter(s => num(s) === sola);
+    const rest = srcs.filter(s => num(s) !== sola).sort((a, b) => num(a) - num(b));
+    return first.concat(rest).slice(0, 4);
+  }
+
+  (function galeriaPorColor() {
+    const vis = document.getElementById('product-visual');
+    if (!vis) return;
+    let dirActual = '';
+    const dirDe = (src) => src.slice(0, src.lastIndexOf('/') + 1);
+
+    function construir() {
+      const activa = vis.querySelector('.gallery-img.active') || vis.querySelector('.gallery-img');
+      if (!activa) { const g0 = vis.querySelector('.pgal'); if (g0) g0.remove(); dirActual = ''; return; }
+      const dir = dirDe(activa.src);
+      if (dir === dirActual && vis.querySelector('.pgal')) return;
+      dirActual = dir;
+      const srcs = [...vis.querySelectorAll('.gallery-img')].map(i => i.src).filter(s => dirDe(s) === dir);
+      const fotos = ordenarFotos([...new Set(srcs)]);
+      let g = vis.querySelector('.pgal');
+      if (!g) { g = document.createElement('div'); g.className = 'pgal'; vis.appendChild(g); }
+      g.innerHTML = `
+        <div class="pgal-thumbs">${fotos.map((f, i) => `<button class="pgal-th${i === 0 ? ' on' : ''}" data-i="${i}" aria-label="Foto ${i + 1}"><img src="${f}" alt=""></button>`).join('')}</div>
+        <div class="pgal-track">${fotos.map((f, i) => `<div class="pgal-slide${i === 0 ? ' sola' : ''}"><img src="${f}" alt="${PACK.name}"></div>`).join('')}</div>
+        <div class="pgal-dots">${fotos.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>`;
+      const track = g.querySelector('.pgal-track');
+      const marcar = (i) => {
+        g.querySelectorAll('.pgal-th').forEach((b, k) => b.classList.toggle('on', k === i));
+        g.querySelectorAll('.pgal-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+      };
+      let cur = 0;
+      const ir = (i) => { cur = Math.max(0, Math.min(fotos.length - 1, i)); track.scrollTo({ left: cur * track.clientWidth, behavior: 'smooth' }); marcar(cur); };
+      // Ruedita del mouse sobre la galería: cambia de foto y no mueve la página
+      let acum = 0, espera = false;
+      g.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (espera) return;
+        acum += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (Math.abs(acum) < 40) return;
+        ir(cur + (acum > 0 ? 1 : -1));
+        acum = 0; espera = true; setTimeout(() => { espera = false; }, 450);
+      }, { passive: false });
+      g.querySelectorAll('.pgal-th').forEach(b => {
+        b.addEventListener('click', () => ir(+b.dataset.i));
+        b.addEventListener('mouseenter', () => ir(+b.dataset.i));
+      });
+      track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
+      // Zoom: abre el visor con las fotos de este color
+      track.querySelectorAll('img').forEach((img, i) => img.addEventListener('click', () => openLightbox(fotos, i)));
+    }
+    let t2;
+    new MutationObserver((muts) => {
+      if (muts.every(m => m.target.closest && m.target.closest('.pgal'))) return; // cambios propios
+      clearTimeout(t2); t2 = setTimeout(construir, 40);
+    }).observe(vis, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    construir();
+  })();
 
   // ── LIGHTBOX ──
   let lbPi = 0, lbPhotos = [], lbScrollY = 0;

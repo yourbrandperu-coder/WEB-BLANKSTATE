@@ -36,6 +36,30 @@ export interface SizeGuide {
   byFit?: Record<string, SizeGuideData>;
 }
 
+// ─── DETALLES DE LA TELA (panel "Detalles" de cada ficha) ────────────────────
+// Fuente: catálogos de fábrica (T-shirts, Franela, French Terry, Girl), dic-2026.
+// El cuidado de lavado no figura en ningún catálogo: no se publica hasta tener el dato.
+const ACABADOS_20 = 'Tapetera de hombro a hombro y cuello de rib de algodón';
+const ORIGEN = 'Tela de Cotextsur, hecha en Perú';
+
+export const PACK_DETAILS: Record<string, [string, string][]> = {
+  'basicos':       [['Tela', 'Jersey 20/1, 100% algodón peinado reactivo'], ['Peso', '200 g. Liviana y transpirable'], ['Acabados', ACABADOS_20], ['Al tacto', 'Suave y fresca. Para todo el año en Lima'], ['Origen', ORIGEN]],
+  'dama':          [['Tela', 'Jersey 20/1, algodón peinado reactivo'], ['Peso', '200 g. Liviana y transpirable'], ['Al tacto', 'Suave, corte dama con caída al cuerpo'],['Origen', ORIGEN]],
+  'acid-wash':     [['Tela', 'Jersey 20/1 de algodón, con lavado Acid Wash'], ['Peso', '220 g'], ['Al tacto', 'Suave y lavado. Cada polo sale con un desteñido único'], ['Origen', ORIGEN]],
+  'hoodies':       [['Tela', 'Franela 24/1 reactiva peinada, cepillada por dentro'], ['Peso', '320 g. Gramaje pesado'], ['Al tacto', 'Gruesa y abrigadora, más que un jersey'], ['Origen', ORIGEN]],
+  'pima':          [['Tela', 'Jersey 24/1, 100% algodón Pima peinado reactivo'], ['Peso', '180 g. Fina y con buena caída'], ['Acabados', 'Tapetera de hombro a hombro'], ['Al tacto', 'Suave desde el primer uso. No encoge ni pierde forma'], ['Origen', 'Algodón peruano de fibra larga']],
+  'medium-cotton': [['Tela', 'Jersey 15/1 Medium Cotton'], ['Peso', '280 g. Más densa que un polo de tienda'], ['Al tacto', 'Con estructura y buena caída'], ['Origen', ORIGEN]],
+  'high-cotton':   [['Tela', 'Jersey 11/1 High Cotton: el más grueso del catálogo'], ['Peso', '320 g. No se transparenta'], ['Al tacto', 'Con cuerpo y buena caída. Mantiene la forma'], ['Origen', ORIGEN]],
+  'invierno':      [['Tela', 'Franela 24/1 reactiva peinada en hoodie y pantalón · polo jersey 20/1 de regalo'], ['Peso', 'Hoodie 320 g · pantalón 350 g · polo 200 g'], ['Al tacto', 'Gruesa y abrigadora. Pantalón de corte recto'], ['Origen', ORIGEN]],
+};
+
+// Envíos y pago (confirmados por Ozzie, 2026-12-03)
+export const SHIPPING_INFO: [string, string][] = [
+  ['Lima', 'Pides hoy y te llega en 24–48 h'],
+  ['Provincias', 'Envíos a todo el Perú, en 3 a 5 días'],
+  ['Pago', 'Yape, Plin o transferencia'],
+];
+
 // ─── CATÁLOGO DE PACKS ────────────────────────────────────────────────────────
 
 export const PACKS: Record<string, Pack> = {

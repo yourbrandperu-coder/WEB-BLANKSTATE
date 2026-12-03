@@ -61,11 +61,12 @@ export function buildInfoHtml(pack: Pack, fits: string[], disabledFits: string[]
     let rowHtml = `<div class="unit-row" data-unit="${ui}">`;
     rowHtml += `<p class="unit-row-label">${label}</p>`;
     if (unitColors) {
-      rowHtml += `<div class="unit-colors-row" id="unit-colors-row-${ui}">`;
+      // Nombre del color arriba, cuadros chicos debajo
+      rowHtml += `<span class="unit-color-name" id="unit-color-name-${ui}">${unitColors[0].name}</span><div class="unit-colors-row" id="unit-colors-row-${ui}">`;
       unitColors.forEach((c, ci) => {
         rowHtml += `<button class="unit-color-dot${ci === 0 ? ' active' : ''}" style="background:${c.hex}" data-unit="${ui}" data-color="${ci}" aria-label="${c.name}" title="${c.name}"></button>`;
       });
-      rowHtml += `</div><span class="unit-color-name" id="unit-color-name-${ui}">${unitColors[0].name}</span>`;
+      rowHtml += `</div>`;
     }
     if (uFitOptions.length > 0) {
       rowHtml += `<div class="unit-fit-row">`;
@@ -87,21 +88,6 @@ export function buildInfoHtml(pack: Pack, fits: string[], disabledFits: string[]
     unitsSection = `<p class="info-colors-note">${pack.colorsNote}</p>` + unitsSection;
   }
 
-  let guideHtml = '';
-  if (guide) {
-    const initialData = guide.byFit
-      ? (guide.byFit[fitOptions[0]] || Object.values(guide.byFit)[0])
-      : (guide as SizeGuideData);
-    guideHtml = `
-        <div class="size-guide-wrap">
-          <p class="size-guide-question">¿No sabes qué talla te quedará mejor?</p>
-          <button class="size-guide-toggle" id="size-guide-toggle">Consulta aquí <span class="size-guide-toggle-arrow">▾</span></button>
-          <div class="size-guide-panel" id="size-guide-panel">
-            <div class="size-guide-inner" id="size-guide-inner">${buildGuideTableHtml(initialData)}</div>
-          </div>
-        </div>`;
-  }
-
   return `
       <p class="info-tag">${tagLine}</p>
       ${badgeHtml}
@@ -111,11 +97,23 @@ export function buildInfoHtml(pack: Pack, fits: string[], disabledFits: string[]
         <span class="info-qty">${pack.qty}</span>
       </div>
       <div class="units-section">${unitsSection}</div>
-      ${guideHtml}
-      <div class="info-divider"></div>
-      <p class="info-desc">${pack.desc}</p>
       <div class="info-spacer"></div>
-      <button id="btn-add-cart">Agregar al carrito</button>`;
+      ${buildBuyBlockHtml(!!guide)}`;
+}
+
+// Bloque de compra: plazo de entrega, botón, envíos y las filas que abren el
+// panel lateral (Detalles / Guía de tallas / Envíos y cambios). La descripción
+// larga y la guía de tallas ya no van sueltas en la ficha: viven en el panel.
+// El script cliente de /packs/[id] tiene la misma plantilla — mantener iguales.
+export function buildBuyBlockHtml(hasGuide: boolean): string {
+  const rows: [string, string][] = [['det', 'Detalles']];
+  if (hasGuide) rows.push(['guia', 'Guía de tallas']);
+  rows.push(['env', 'Envíos y cambios']);
+  return `
+      <p class="info-eta">Pides hoy y en Lima te llega en 24–48 h</p>
+      <button id="btn-add-cart">Agregar al carrito</button>
+      <p class="info-chip">Envíos a todo el Perú</p>
+      <div class="info-rows">${rows.map(([k, t]) => `<button type="button" class="info-row" data-k="${k}"><span>${t}</span><i>+</i></button>`).join('')}</div>`;
 }
 
 export function buildVisualColorHtml(pack: Pack): string {
