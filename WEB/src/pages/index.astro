@@ -2,24 +2,40 @@
 import Layout from '../layouts/Layout.astro';
 import { PACKS } from '../data/packs';
 
-// ── "Así se usa": fotos con la ropa puesta → packs que lleva cada foto ──
-const COVERS: Record<string, string> = {
-  'basicos': 'PACK%20BASICOS.webp', 'dama': 'PACK%20DAMA.webp', 'acid-wash': 'PACK%20ACID%20WASH.webp',
-  'hoodies': 'PACK%20HOODIES.webp', 'pima': 'PACK%20PIMA.webp', 'medium-cotton': 'PACK%20280G.webp',
-  'high-cotton': 'PACK%20320%20GRAMOS.webp', 'invierno': 'PACK%20OUTFIT%20INVIERNO.webp',
-};
-const GALERIA = [
-  { img: '/BRANDING/banners/asi-se-usa/01.webp', cap: 'Abriga sin pesar.', packs: ['hoodies', 'invierno'] },
-  { img: '/BRANDING/banners/asi-se-usa/02.webp', cap: 'Boxy, con cuerpo.', packs: ['high-cotton', 'invierno'] },
-  { img: '/BRANDING/banners/asi-se-usa/03.webp', cap: 'El mismo básico, dos formas de llevarlo.', packs: ['basicos', 'dama'] },
-  { img: '/BRANDING/banners/asi-se-usa/04.webp', cap: 'Domingo sin pensar qué ponerse.', packs: ['hoodies', 'invierno'] },
-  { img: '/BRANDING/banners/cel-3.webp', cap: 'Para la oficina, igual de cómodo.', packs: ['pima'] },
-  { img: '/BRANDING/banners/cel-1.webp', cap: 'El look de invierno, completo.', packs: ['invierno', 'hoodies'] },
+// ── "Así se usa": fotos con la ropa puesta → prendas que lleva cada foto ──
+// Cada prenda: tipo, corte, color, foto de la prenda sola y el pack donde se vende.
+// { quien } separa por persona cuando la foto tiene dos modelos.
+type Prenda = { tipo: string; corte: string; color: string; hex: string; foto: string; pack: string };
+type Item = Prenda | { quien: string };
+const C = '/PRODUCTOS/CATALOGO/';
+const hoodieOv = (color: string, hex: string, dir: string): Prenda => ({ tipo: 'Hoodie', corte: 'Oversize', color, hex, foto: `${C}HOODIES-OVERSIZE/${dir}/sola.webp`, pack: 'hoodies' });
+const hoodieBx = (color: string, hex: string, dir: string): Prenda => ({ tipo: 'Hoodie', corte: 'Boxy', color, hex, foto: `${C}HOODIES-BOXY/${dir}/sola.webp`, pack: 'hoodies' });
+const pant = (color: string, hex: string, dir: string, n: number): Prenda => ({ tipo: 'Pant', corte: 'Recto', color, hex, foto: `${C}PANTS/${dir}/${n}.webp`, pack: 'invierno' });
+const GALERIA: { img: string; cap: string; prendas: Item[] }[] = [
+  { img: '/BRANDING/banners/asi-se-usa/01.webp', cap: 'Abriga sin pesar.', prendas: [
+    hoodieOv('Celeste', '#88C0D0', 'Celeste'), pant('Acero', '#2E3F5C', 'Acero', 3)] },
+  { img: '/BRANDING/banners/asi-se-usa/02.webp', cap: 'Boxy, con cuerpo.', prendas: [
+    { tipo: 'Polo', corte: 'Boxy', color: 'Acero', hex: '#2E3F5C', foto: `${C}BOXY/Acero/4.webp`, pack: 'high-cotton' },
+    pant('Negro', '#1a1a1a', 'Negro', 3)] },
+  { img: '/BRANDING/banners/asi-se-usa/03.webp', cap: 'El mismo básico, dos formas de llevarlo.', prendas: [
+    { quien: 'Ella' },
+    { tipo: 'Polo', corte: 'Dama', color: 'Beige Claro', hex: '#DDD0B3', foto: `${C}DAMA/Beige%20Claro/4.webp`, pack: 'dama' },
+    pant('Negro', '#1a1a1a', 'Negro', 3),
+    { quien: 'Él' },
+    { tipo: 'Polo', corte: 'Oversize', color: 'Negro', hex: '#1a1a1a', foto: `${C}OVERSIZE-20/Negro/3.webp`, pack: 'basicos' },
+    pant('Plomo Escolar', '#6b7280', 'Plomo%20Escolar', 4)] },
+  { img: '/BRANDING/banners/asi-se-usa/04.webp', cap: 'Domingo sin pensar qué ponerse.', prendas: [
+    hoodieOv('Negro', '#1a1a1a', 'Negro'), pant('Plomo Escolar', '#6b7280', 'Plomo%20Escolar', 4),
+    { tipo: 'Polo', corte: 'Regular', color: 'Blanco', hex: '#f5f5f5', foto: `${C}REGULAR/Blanco/4.webp`, pack: 'basicos' }] },
+  { img: '/BRANDING/banners/cel-3.webp', cap: 'Para la oficina, igual de cómodo.', prendas: [
+    { tipo: 'Polo', corte: 'Slim Fit', color: 'Azul', hex: '#1a3a6e', foto: `${C}PIMA%20SLIM%20FIT/AZUL/4.webp`, pack: 'pima' }] },
+  { img: '/BRANDING/banners/cel-1.webp', cap: 'El look de invierno, completo.', prendas: [
+    hoodieBx('Negro', '#1a1a1a', 'Negro'), hoodieOv('Negro', '#1a1a1a', 'Negro'), pant('Negro', '#1a1a1a', 'Negro', 3)] },
 ];
 const bySlug = Object.fromEntries(Object.values(PACKS).map(p => [p.slug, p]));
 const galeriaData = GALERIA.map(g => ({
   img: g.img, cap: g.cap,
-  packs: g.packs.map(s => ({ slug: s, name: bySlug[s].name, price: bySlug[s].price, qty: bySlug[s].qty, cover: `/BRANDING/banners/NUEVOS/FINALES/${COVERS[s]}` })),
+  prendas: g.prendas.map(p => 'quien' in p ? p : { ...p, packName: bySlug[p.pack].name }),
 }));
 ---
 <Layout
@@ -232,12 +248,17 @@ const galeriaData = GALERIA.map(g => ({
       .gal-modal-handle { font-size: 12px; font-weight: 600; letter-spacing: .02em; }
       .gal-modal-cap { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 28px; line-height: 1.1; }
       .gal-modal-lbl { font-size: 10px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: #8a8a8a; margin-top: 6px; }
-      .gal-tagged { display: flex; align-items: center; gap: 12px; padding: 8px; border: 1px solid #D6D6D6; border-radius: 6px; text-decoration: none; color: var(--black); transition: border-color .2s; }
+      .gal-quien { font-size: 10px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: #8a8a8a; margin-top: 4px; }
+      .gal-tagged { display: flex; align-items: center; gap: 14px; padding: 8px; border: 1px solid #D6D6D6; border-radius: 6px; text-decoration: none; color: var(--black); transition: border-color .2s; }
       .gal-tagged:hover { border-color: var(--black); }
-      .gal-tagged img { width: 54px; height: 68px; object-fit: cover; display: block; }
-      .gal-tagged b { display: block; font-size: 13px; font-weight: 500; }
-      .gal-tagged span { font-size: 12px; font-weight: 300; color: #6E6E6E; }
-      .gal-tagged i { margin-left: auto; font-style: normal; font-size: 12px; padding-right: 6px; }
+      .gal-tagged img { width: 64px; height: 80px; object-fit: cover; display: block; background: #EBEBEB; flex: none; }
+      .gal-tagged-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .gal-tagged-txt em { font-style: normal; font-size: 9.5px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: #8a8a8a; }
+      .gal-tagged-txt b { font-size: 14px; font-weight: 500; }
+      .gal-tagged-col { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #3a3a3a; }
+      .gal-tagged-col s { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,.15); display: inline-block; }
+      .gal-tagged-txt small { font-size: 11.5px; font-weight: 300; color: #6E6E6E; }
+      .gal-tagged i { margin-left: auto; font-style: normal; font-size: 12px; padding-right: 6px; white-space: nowrap; }
       .gal-wa-btn { display: block; text-align: center; background: #1f7a4d; color: #fff; text-decoration: none; padding: 15px; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; margin-top: auto; }
       .gal-modal-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(246,246,246,.9); cursor: pointer; font-size: 14px; z-index: 2; }
       @media (max-width: 720px) {
@@ -431,7 +452,7 @@ const galeriaData = GALERIA.map(g => ({
 </Layout>
 
 <script define:vars={{ galeriaData }}>
-  // ── ASÍ SE USA: modal con los packs que lleva la foto ──
+  // ── ASÍ SE USA: modal con las prendas que lleva la foto ──
   (function() {
     const modal = document.getElementById('gal-modal');
     if (!modal) return;
@@ -442,13 +463,19 @@ const galeriaData = GALERIA.map(g => ({
     document.querySelectorAll('.gal-item').forEach(btn => btn.addEventListener('click', () => {
       const g = galeriaData[+btn.dataset.i];
       document.getElementById('gal-modal-img').src = g.img;
-      const tagged = g.packs.map(p => `
-        <a class="gal-tagged" href="/packs/${p.slug}">
-          <img src="${p.cover}" alt="">
-          <div><b>${p.name}</b><span>${p.price} · ${p.qty}</span></div>
+      const tagged = g.prendas.map(p => p.quien ? `<p class="gal-quien">${p.quien}</p>` : `
+        <a class="gal-tagged" href="/packs/${p.pack}">
+          <img src="${p.foto}" alt="${p.tipo} ${p.corte} ${p.color}" loading="lazy">
+          <div class="gal-tagged-txt">
+            <em>${p.tipo} · Corte ${p.corte.toLowerCase()}</em>
+            <b>${p.tipo} ${p.corte}</b>
+            <span class="gal-tagged-col"><s style="background:${p.hex}"></s>${p.color}</span>
+            <small>${p.packName}</small>
+          </div>
           <i>Ver →</i>
         </a>`).join('');
-      const msg = encodeURIComponent(`Hola, vi esta foto en la web y me interesa: ${g.packs.map(p => p.name).join(' / ')}. ¿Me mandas info?`);
+      const prendas = g.prendas.filter(p => p.tipo);
+      const msg = encodeURIComponent(`Hola, vi esta foto en la web y me interesa: ${prendas.map(p => `${p.tipo} ${p.corte} ${p.color}`).join(', ')}. ¿Me mandas info?`);
       document.getElementById('gal-modal-info').innerHTML = `
         <span class="gal-modal-handle">@blankstate.pe</span>
         <p class="gal-modal-cap">${g.cap}</p>
