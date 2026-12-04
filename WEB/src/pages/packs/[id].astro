@@ -179,6 +179,10 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
         .pgal-dots i { width: 18px; height: 2px; background: rgba(8,8,8,.25); }
         .pgal-dots i.on { background: var(--black); }
       }
+      /* Hoodies: prenda sola nueva a tamaño completo, sin achicar ni difuminar */
+      .pgal-slide.sola.hf img { width: 100%; height: 100%; object-fit: contain; object-position: center; -webkit-mask-image: none; mask-image: none; }
+      .pgal-slide.sola.hf-b { background: #E8E8E7; }
+      .pgal-slide.sola.hf-o { background: #EBEBEB; }
 
       /* ── TABLA DE TALLAS (dentro del panel) ── */
       .size-guide-note { font-size: 11px; color: var(--g3); margin-bottom: 10px; font-weight: 300; letter-spacing: 0.02em; }
@@ -752,6 +756,18 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
     return first.concat(rest).slice(0, 4);
   }
 
+  // Hoodies: la prenda sola de cada color es la versión nueva (mismo molde en
+  // todos los colores), guardada como HOODIES-<CORTE>/<Color>/sola.webp.
+  // Boxy Marrón no tenía prenda sola: se agrega sin quitar ninguna.
+  function hoodieNueva(fotos) {
+    const m = decodeURIComponent(fotos[0]).match(/CATALOGO\/HOODIES-(BOXY|OVERSIZE)\/([^/]+)\//);
+    if (!m) return null;
+    const num = (s) => parseInt((s.match(/\/(\d+)\.\w+(\?|$)/) || [])[1] || '0', 10);
+    const nueva = '/PRODUCTOS/CATALOGO/HOODIES-' + m[1] + '/' + encodeURIComponent(m[2]) + '/sola.webp';
+    const resto = (m[1] === 'BOXY' && m[2] === 'Marron') ? fotos.slice().sort((a, b) => num(a) - num(b)) : fotos.slice(1);
+    return [nueva].concat(resto).slice(0, 4);
+  }
+
   (function galeriaPorColor() {
     const vis = document.getElementById('product-visual');
     if (!vis) return;
@@ -765,12 +781,14 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       if (dir === dirActual && vis.querySelector('.pgal')) return;
       dirActual = dir;
       const srcs = [...vis.querySelectorAll('.gallery-img')].map(i => i.src).filter(s => dirDe(s) === dir);
-      const fotos = ordenarFotos([...new Set(srcs)]);
+      const orden = ordenarFotos([...new Set(srcs)]);
+      const hf = hoodieNueva(orden);
+      const fotos = hf || orden;
       let g = vis.querySelector('.pgal');
       if (!g) { g = document.createElement('div'); g.className = 'pgal'; vis.appendChild(g); }
       g.innerHTML = `
         <div class="pgal-thumbs">${fotos.map((f, i) => `<button class="pgal-th${i === 0 ? ' on' : ''}" data-i="${i}" aria-label="Foto ${i + 1}"><img src="${f}" alt=""></button>`).join('')}</div>
-        <div class="pgal-track">${fotos.map((f, i) => `<div class="pgal-slide${i === 0 ? ' sola' : ''}"><img src="${f}" alt="${PACK.name}"></div>`).join('')}</div>
+        <div class="pgal-track">${fotos.map((f, i) => `<div class="pgal-slide${i === 0 ? ' sola' : ''}${i === 0 && hf ? ' hf' + (hf[0].includes('HOODIES-BOXY/') ? ' hf-b' : ' hf-o') : ''}"><img src="${f}" alt="${PACK.name}"></div>`).join('')}</div>
         <div class="pgal-dots">${fotos.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>`;
       const track = g.querySelector('.pgal-track');
       const marcar = (i) => {
