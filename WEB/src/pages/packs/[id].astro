@@ -615,8 +615,9 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
         const unitLabel = (pack.unitLabels && pack.unitLabels[ui]) || 'Prenda';
         renderVisualFitPhotos(pack, unitLabel, unitPhotos);
         if (pack._showColorPhotos) pack._showColorPhotos(color.name);
-      } else if (ui === 0 && FIT_PHOTOS[pack.num]) {
-        showFitVisual(pack, unitSelections[0].fit);
+      } else if (unitSelections[ui].fit && FIT_PHOTOS[pack.num] && FIT_PHOTOS[pack.num][unitSelections[ui].fit]) {
+        // Cada prenda muestra su propio corte (antes solo la prenda 1)
+        showFitVisual(pack, unitSelections[ui].fit);
         if (pack._showColorPhotos) pack._showColorPhotos(color.name);
       } else {
         syncColor(0, color.hex, color.name);
@@ -650,7 +651,6 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
         const newFit = btn.dataset.fit;
         unitSelections[ui].fit = newFit;
         updateSizeGuide(pack.num, newFit);
-        if (ui === 0 && FIT_PHOTOS[pack.num]) showFitVisual(pack, newFit);
 
         const newSizes = getSizesForFit(newFit);
         const unitRowEl = el.querySelector(`.unit-row[data-unit="${ui}"]`);
@@ -675,6 +675,14 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
           }
           unitSelections[ui].color = newColors[0].name;
           if (nameEl) nameEl.textContent = newColors[0].name;
+        }
+
+        // Foto del corte + color elegido de ESTA prenda (no solo la prenda 1)
+        if (FIT_PHOTOS[pack.num] && FIT_PHOTOS[pack.num][newFit]) {
+          const uColors = getSwatchesForUnit(newFit, ui) || [];
+          const sel = uColors.find(c => c.name === unitSelections[ui].color) || uColors[0];
+          if (sel) showUnitColorVisual(ui, sel);
+          else showFitVisual(pack, newFit);
         }
       });
     });
