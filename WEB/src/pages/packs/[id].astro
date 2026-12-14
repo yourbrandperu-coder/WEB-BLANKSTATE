@@ -834,10 +834,11 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       const srcs = [...vis.querySelectorAll('.gallery-img')].map(i => i.src).filter(s => dirDe(s) === dir);
       const orden = ordenarFotos([...new Set(srcs)]);
       const hf = hoodieNueva(orden) || pantsNueva(orden);
-      // Hoodies y pants: en la ficha se usan las versiones 9:16 (carpeta 9x16/ de cada color)
+      // Hoodies, pants y polos de todos los packs: en la ficha se usan las versiones 9:16 (carpeta 9x16/ de cada color)
       const a916 = (s) => s.replace(/\/([^/?]+\.webp)(\?.*)?$/, '/9x16/$1');
-      const fotos = hf ? hf.map(a916) : orden;
-      vis.classList.toggle('v916', !!hf);
+      const polo916 = /CATALOGO\/(OVERSIZE-20|BOXY|REGULAR|OVERSIZE|ACID-WASH|DAMA|PIMA SLIM FIT)\//.test(decodeURIComponent(orden[0] || ''));
+      const fotos = hf ? hf.map(a916) : (polo916 ? orden.map(a916) : orden);
+      vis.classList.toggle('v916', !!hf || polo916);
       let g = vis.querySelector('.pgal');
       if (!g) { g = document.createElement('div'); g.className = 'pgal'; vis.appendChild(g); }
       g.innerHTML = `
