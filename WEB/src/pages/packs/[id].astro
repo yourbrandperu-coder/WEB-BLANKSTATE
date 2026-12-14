@@ -188,16 +188,15 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
 
       /* ── FICHA 9:16 (hoodies y pants) ── */
       .product-visual.v916 { aspect-ratio: auto; max-height: none; }
-      /* Escritorio: fotos 9:16 grandes, una debajo de otra (como Nude Project).
-         Si la foto es más alta que la pantalla, se corta abajo y se baja con el scroll de la página. */
+      /* Escritorio (como Nude Project): ventana fija del alto de la pantalla, ancha; adentro las fotos 9:16
+         una debajo de otra. Con el cursor encima la rueda baja poco a poco (sin saltos) y la página no se mueve;
+         en la última foto se queda ahí. Afuera del carrusel, la rueda mueve la página. */
       @media (min-width: 901px) {
-        .product-visual.v916 { position: relative; top: auto; height: auto; margin-top: 0; overflow: visible; background: none; }
+        .product-visual.v916 { position: sticky; top: 64px; height: calc(100vh - 64px); margin-top: 0; overflow: visible; background: none; }
         .product-visual.v916 > :not(.pgal) { display: none; }
-        .product-visual.v916 .pgal { position: relative; inset: auto; display: grid; grid-template-columns: 84px min(40vw, calc(100% - 84px)); justify-content: end; background: none; }
-        .product-visual.v916 .pgal-thumbs { position: sticky; top: 64px; height: calc(100vh - 64px); align-self: start; }
-        .product-visual.v916 .pgal-track { display: block; overflow: visible; height: auto; scroll-snap-type: none; }
+        .product-visual.v916 .pgal { position: absolute; inset: 0; display: grid; grid-template-columns: 84px min(40vw, calc(100% - 84px)); justify-content: end; background: none; }
+        .product-visual.v916 .pgal-track { display: block; height: 100%; overflow-y: auto; scroll-snap-type: none; overscroll-behavior: contain; }
         .product-visual.v916 .pgal-slide { height: auto; aspect-ratio: 9/16; }
-        .product-visual.v916 + .product-info { position: sticky; align-self: start; }
         .v916 .pgal-slide img { object-position: center; }
       }
       @media (max-width: 900px) { .product-visual.v916 { aspect-ratio: 9/16; height: auto; } }
@@ -851,12 +850,14 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
         g.querySelectorAll('.pgal-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
       };
       let cur = 0;
-      const apilado = () => vis.classList.contains('v916') && window.matchMedia('(min-width: 901px)').matches;
-      const ir = (i) => { cur = Math.max(0, Math.min(fotos.length - 1, i)); if (apilado()) { const s = track.children[cur]; window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' }); marcar(cur); return; } if (vis.classList.contains('v916')) track.scrollTo({ top: cur * track.clientHeight, behavior: 'smooth' }); else track.scrollTo({ left: cur * track.clientWidth, behavior: 'smooth' }); marcar(cur); };
+      const apilado = () => false;
+      // Escritorio 9:16: desplazamiento continuo dentro de la ventana del carrusel
+      const continuo = () => vis.classList.contains('v916') && window.matchMedia('(min-width: 901px)').matches;
+      const ir = (i) => { cur = Math.max(0, Math.min(fotos.length - 1, i)); if (continuo()) { const s = track.children[cur]; track.scrollTo({ top: s.offsetTop - track.offsetTop, behavior: 'smooth' }); marcar(cur); return; } if (apilado()) { const s = track.children[cur]; window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' }); marcar(cur); return; } if (vis.classList.contains('v916')) track.scrollTo({ top: cur * track.clientHeight, behavior: 'smooth' }); else track.scrollTo({ left: cur * track.clientWidth, behavior: 'smooth' }); marcar(cur); };
       // Ruedita del mouse sobre la galería: cambia de foto y no mueve la página
       let acum = 0, espera = false;
       g.addEventListener('wheel', (e) => {
-        if (apilado()) return;
+        if (continuo()) return; // rueda nativa: baja poco a poco; overscroll-behavior evita que pase a la página
         e.preventDefault();
         if (espera) return;
         acum += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -866,9 +867,9 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       }, { passive: false });
       g.querySelectorAll('.pgal-th').forEach(b => {
         b.addEventListener('click', () => ir(+b.dataset.i));
-        b.addEventListener('mouseenter', () => { if (!apilado()) ir(+b.dataset.i); });
+        b.addEventListener('mouseenter', () => { if (!continuo()) ir(+b.dataset.i); });
       });
-      track.addEventListener('scroll', () => { const i = vis.classList.contains('v916') ? Math.round(track.scrollTop / track.clientHeight) : Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
+      track.addEventListener('scroll', () => { if (continuo()) { const h = track.children[0].offsetHeight || 1; const k = Math.min(fotos.length - 1, Math.floor((track.scrollTop + track.clientHeight / 2) / h)); cur = k; marcar(k); return; } const i = vis.classList.contains('v916') ? Math.round(track.scrollTop / track.clientHeight) : Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
       // Escritorio 9:16: la miniatura activa sigue a la foto que está en pantalla
       if (vis._onScroll) window.removeEventListener('scroll', vis._onScroll);
       const info = document.getElementById('product-info');
