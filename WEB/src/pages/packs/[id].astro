@@ -190,12 +190,12 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       .product-visual.v916 { aspect-ratio: auto; max-height: none; }
       /* Escritorio (como Nude Project): ventana fija del alto de la pantalla, ancha; adentro las fotos 9:16
          una debajo de otra. Con el cursor encima la rueda baja poco a poco (sin saltos) y la página no se mueve;
-         en la última foto se queda ahí. Afuera del carrusel, la rueda mueve la página. */
+         al terminar la última foto sigue bajando la página (y al subir, pasada la primera, sube la página). Afuera del carrusel, la rueda mueve la página. */
       @media (min-width: 901px) {
         .product-visual.v916 { position: sticky; top: 64px; height: calc(100vh - 64px); margin-top: 0; overflow: visible; background: none; }
         .product-visual.v916 > :not(.pgal) { display: none; }
         .product-visual.v916 .pgal { position: absolute; inset: 0; display: grid; grid-template-columns: 84px min(40vw, calc(100% - 84px)); justify-content: end; background: none; }
-        .product-visual.v916 .pgal-track { display: block; height: 100%; overflow-y: auto; scroll-snap-type: none; overscroll-behavior: contain; }
+        .product-visual.v916 .pgal-track { display: block; height: 100%; overflow-y: auto; scroll-snap-type: none; overscroll-behavior: auto; }
         .product-visual.v916 .pgal-slide { height: auto; aspect-ratio: 9/16; }
         .v916 .pgal-slide img { object-position: center; }
       }
@@ -857,7 +857,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       // Ruedita del mouse sobre la galería: cambia de foto y no mueve la página
       let acum = 0, espera = false;
       g.addEventListener('wheel', (e) => {
-        if (continuo()) return; // rueda nativa: baja poco a poco; overscroll-behavior evita que pase a la página
+        if (continuo()) return; // rueda nativa: baja poco a poco y, al llegar al final, pasa a la página
         e.preventDefault();
         if (espera) return;
         acum += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
