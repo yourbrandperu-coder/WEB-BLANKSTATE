@@ -185,6 +185,38 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       .pgal-slide.sola.hf-o { background: #EBEBEB; }
       .pgal-slide.sola.hf-p { background: #F6F6F6; }
 
+
+      /* ── FICHA 9:16 (hoodies y pants) ── */
+      .product-visual.v916 { aspect-ratio: auto; max-height: none; }
+      /* Escritorio: fotos 9:16 grandes, una debajo de otra (como Nude Project).
+         Si la foto es más alta que la pantalla, se corta abajo y se baja con el scroll de la página. */
+      @media (min-width: 901px) {
+        .product-visual.v916 { position: relative; top: auto; height: auto; margin-top: 0; overflow: visible; background: none; }
+        .product-visual.v916 > :not(.pgal) { display: none; }
+        .product-visual.v916 .pgal { position: relative; inset: auto; display: grid; grid-template-columns: 84px min(40vw, calc(100% - 84px)); justify-content: end; background: none; }
+        .product-visual.v916 .pgal-thumbs { position: sticky; top: 64px; height: calc(100vh - 64px); align-self: start; }
+        .product-visual.v916 .pgal-track { display: block; overflow: visible; height: auto; scroll-snap-type: none; }
+        .product-visual.v916 .pgal-slide { height: auto; aspect-ratio: 9/16; }
+        .product-visual.v916 + .product-info { position: sticky; align-self: start; }
+        .v916 .pgal-slide img { object-position: center; }
+      }
+      @media (max-width: 900px) { .product-visual.v916 { aspect-ratio: 9/16; height: auto; } }
+      .v916 .pgal { justify-content: center; grid-template-columns: 84px auto; }
+      
+      @media (max-width: 900px) { .v916 .pgal { grid-template-columns: 1fr; } }
+      .v916 .pgal-th { aspect-ratio: 9/16; width: 46px; }
+      .v916 .pgal-slide.sola, .v916 .pgal-slide.sola.hf { background: none; }
+      .v916 .pgal-slide.sola img, .v916 .pgal-slide.sola.hf img { width: 100%; height: 100%; object-fit: cover; object-position: center; -webkit-mask-image: none; mask-image: none; }
+      .v916 .pgal-slide img { object-position: center; }
+      /* Carrusel vertical: la siguiente foto entra desde abajo */
+      .v916 .pgal-track { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: auto; }
+      .v916 .pgal-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
+      @media (max-width: 900px) {
+        .v916 .pgal-track { height: 100%; }
+        .v916 .pgal-dots { flex-direction: column; left: auto; right: 14px; bottom: auto; top: 50%; transform: translateY(-50%); }
+        .v916 .pgal-dots i { width: 2px; height: 18px; }
+      }
+
       /* ── TABLA DE TALLAS (dentro del panel) ── */
       .size-guide-note { font-size: 11px; color: var(--g3); margin-bottom: 10px; font-weight: 300; letter-spacing: 0.02em; }
       .size-guide-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
@@ -803,7 +835,10 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       const srcs = [...vis.querySelectorAll('.gallery-img')].map(i => i.src).filter(s => dirDe(s) === dir);
       const orden = ordenarFotos([...new Set(srcs)]);
       const hf = hoodieNueva(orden) || pantsNueva(orden);
-      const fotos = hf || orden;
+      // Hoodies y pants: en la ficha se usan las versiones 9:16 (carpeta 9x16/ de cada color)
+      const a916 = (s) => s.replace(/\/([^/?]+\.webp)(\?.*)?$/, '/9x16/$1');
+      const fotos = hf ? hf.map(a916) : orden;
+      vis.classList.toggle('v916', !!hf);
       let g = vis.querySelector('.pgal');
       if (!g) { g = document.createElement('div'); g.className = 'pgal'; vis.appendChild(g); }
       g.innerHTML = `
@@ -816,10 +851,12 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
         g.querySelectorAll('.pgal-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
       };
       let cur = 0;
-      const ir = (i) => { cur = Math.max(0, Math.min(fotos.length - 1, i)); track.scrollTo({ left: cur * track.clientWidth, behavior: 'smooth' }); marcar(cur); };
+      const apilado = () => vis.classList.contains('v916') && window.matchMedia('(min-width: 901px)').matches;
+      const ir = (i) => { cur = Math.max(0, Math.min(fotos.length - 1, i)); if (apilado()) { const s = track.children[cur]; window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' }); marcar(cur); return; } if (vis.classList.contains('v916')) track.scrollTo({ top: cur * track.clientHeight, behavior: 'smooth' }); else track.scrollTo({ left: cur * track.clientWidth, behavior: 'smooth' }); marcar(cur); };
       // Ruedita del mouse sobre la galería: cambia de foto y no mueve la página
       let acum = 0, espera = false;
       g.addEventListener('wheel', (e) => {
+        if (apilado()) return;
         e.preventDefault();
         if (espera) return;
         acum += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -829,9 +866,15 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       }, { passive: false });
       g.querySelectorAll('.pgal-th').forEach(b => {
         b.addEventListener('click', () => ir(+b.dataset.i));
-        b.addEventListener('mouseenter', () => ir(+b.dataset.i));
+        b.addEventListener('mouseenter', () => { if (!apilado()) ir(+b.dataset.i); });
       });
-      track.addEventListener('scroll', () => { const i = Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
+      track.addEventListener('scroll', () => { const i = vis.classList.contains('v916') ? Math.round(track.scrollTop / track.clientHeight) : Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
+      // Escritorio 9:16: la miniatura activa sigue a la foto que está en pantalla
+      if (vis._onScroll) window.removeEventListener('scroll', vis._onScroll);
+      const info = document.getElementById('product-info');
+      vis._onScroll = () => { if (info) info.style.top = apilado() ? Math.min(64, window.innerHeight - info.offsetHeight) + 'px' : ''; if (!apilado()) return; const mid = window.innerHeight / 2; let best = 0, bd = 1e9; [...track.children].forEach((s, k) => { const rc = s.getBoundingClientRect(); const d = Math.abs((rc.top + rc.bottom) / 2 - mid); if (d < bd) { bd = d; best = k; } }); cur = best; marcar(best); };
+      window.addEventListener('scroll', vis._onScroll, { passive: true });
+      vis._onScroll();
       // Zoom: abre el visor con las fotos de este color
       track.querySelectorAll('img').forEach((img, i) => img.addEventListener('click', () => openLightbox(fotos, i)));
     }
