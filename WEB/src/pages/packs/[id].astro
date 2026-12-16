@@ -819,6 +819,19 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
     return [nueva].concat(resto).slice(0, 4);
   }
 
+  // Polos lisos (Oversize, Boxy y Regular): mockup nuevo de prenda sola, mismo
+  // molde en todos los colores, en <CORTE>/<Color>/9x16/sola.webp. Reemplaza a la
+  // prenda sola anterior (la 3 en OVERSIZE-20, la 4 en el resto). Boxy Verde
+  // Botella no tenía: sus 4 fotos son con modelo.
+  function poloNuevo(fotos) {
+    const m = decodeURIComponent(fotos[0] || '').match(/CATALOGO\/(OVERSIZE-20|OVERSIZE|BOXY|REGULAR)\/([^/]+)\//);
+    if (!m) return null;
+    const num = (s) => parseInt((s.match(/\/(\d+)\.\w+(\?|$)/) || [])[1] || '0', 10);
+    const vieja = m[1] === 'OVERSIZE-20' ? 3 : (m[1] === 'BOXY' && m[2] === 'Verde Botella') ? 0 : 4;
+    const resto = fotos.filter(s => num(s) !== vieja).sort((a, b) => num(a) - num(b));
+    return ['/PRODUCTOS/CATALOGO/' + m[1] + '/' + encodeURIComponent(m[2]) + '/sola.webp'].concat(resto).slice(0, 4);
+  }
+
   (function galeriaPorColor() {
     const vis = document.getElementById('product-visual');
     if (!vis) return;
@@ -837,7 +850,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       // Hoodies, pants y polos de todos los packs: en la ficha se usan las versiones 9:16 (carpeta 9x16/ de cada color)
       const a916 = (s) => s.replace(/\/([^/?]+\.webp)(\?.*)?$/, '/9x16/$1');
       const polo916 = /CATALOGO\/(OVERSIZE-20|BOXY|REGULAR|OVERSIZE|ACID-WASH|DAMA|PIMA SLIM FIT)\//.test(decodeURIComponent(orden[0] || ''));
-      const fotos = hf ? hf.map(a916) : (polo916 ? orden.map(a916) : orden);
+      const fotos = hf ? hf.map(a916) : (polo916 ? (poloNuevo(orden) || orden).map(a916) : orden);
       vis.classList.toggle('v916', !!hf || polo916);
       let g = vis.querySelector('.pgal');
       if (!g) { g = document.createElement('div'); g.className = 'pgal'; vis.appendChild(g); }
@@ -854,6 +867,27 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       const apilado = () => false;
       // Escritorio 9:16: desplazamiento continuo dentro de la ventana del carrusel
       const continuo = () => vis.classList.contains('v916') && window.matchMedia('(min-width: 901px)').matches;
+      // Escritorio: la foto 9:16 es más alta que la pantalla y la prenda está en su
+      // centro, así que salía cortada abajo. Se deja fuera de vista el fondo vacío de
+      // arriba para que la prenda quede centrada en lo que se ve al entrar. La foto
+      // sigue en 9:16. Nunca se corta la prenda: pants empiezan al 10% del alto, el resto al 25%.
+      let corte = 0;
+      const centrarPrenda = () => {
+        const s0 = track.children[0];
+        corte = 0;
+        if (continuo()) {
+          const alto = s0.offsetWidth * 16 / 9;
+          const arriba = vis.getBoundingClientRect().top + window.scrollY; // posición al entrar a la página
+          const visible = Math.min(track.clientHeight, window.innerHeight - Math.min(arriba, 200));
+          const inicio = fotos[0].includes('/PANTS/') ? 0.10 : 0.25;
+          corte = Math.max(0, Math.round(Math.min((alto - visible) / 2, alto * inicio - 24)));
+        }
+        s0.style.marginTop = corte ? -corte + 'px' : '';
+      };
+      centrarPrenda();
+      if (vis._onResize) window.removeEventListener('resize', vis._onResize);
+      vis._onResize = centrarPrenda;
+      window.addEventListener('resize', vis._onResize);
       const ir = (i) => { cur = Math.max(0, Math.min(fotos.length - 1, i)); if (continuo()) { const s = track.children[cur]; track.scrollTo({ top: s.offsetTop - track.offsetTop, behavior: 'smooth' }); marcar(cur); return; } if (apilado()) { const s = track.children[cur]; window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' }); marcar(cur); return; } if (vis.classList.contains('v916')) track.scrollTo({ top: cur * track.clientHeight, behavior: 'smooth' }); else track.scrollTo({ left: cur * track.clientWidth, behavior: 'smooth' }); marcar(cur); };
       // Ruedita del mouse sobre la galería: cambia de foto y no mueve la página
       let acum = 0, espera = false;
@@ -870,7 +904,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
         b.addEventListener('click', () => ir(+b.dataset.i));
         b.addEventListener('mouseenter', () => { if (!continuo()) ir(+b.dataset.i); });
       });
-      track.addEventListener('scroll', () => { if (continuo()) { const h = track.children[0].offsetHeight || 1; const k = Math.min(fotos.length - 1, Math.floor((track.scrollTop + track.clientHeight / 2) / h)); cur = k; marcar(k); return; } const i = vis.classList.contains('v916') ? Math.round(track.scrollTop / track.clientHeight) : Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
+      track.addEventListener('scroll', () => { if (continuo()) { const h = track.children[0].offsetHeight || 1; const k = Math.min(fotos.length - 1, Math.floor((track.scrollTop + corte + track.clientHeight / 2) / h)); cur = k; marcar(k); return; } const i = vis.classList.contains('v916') ? Math.round(track.scrollTop / track.clientHeight) : Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
       // Escritorio 9:16: la miniatura activa sigue a la foto que está en pantalla
       if (vis._onScroll) window.removeEventListener('scroll', vis._onScroll);
       const info = document.getElementById('product-info');
