@@ -34,6 +34,9 @@ export interface SizeGuide {
   cols?:  string[];
   rows?:  string[][];
   byFit?: Record<string, SizeGuideData>;
+  // Packs con prendas distintas: un cuadro por prenda en el panel.
+  // cols/rows siguen definiendo los botones de talla.
+  sections?: (SizeGuideData & { title: string })[];
 }
 
 // ─── DETALLES DE LA TELA (panel "Detalles" de cada ficha) ────────────────────
@@ -662,6 +665,11 @@ export const UNIT_PHOTOS: Record<string, Record<number, Record<string, string[]>
   }
 };
 
+// Hoodies franela 24/1: mismas medidas en Pack Hoodies (06) y Pack Invierno (10)
+const HOODIE_BOXY: SizeGuideData     = { cols: ['Talla','Pecho','Largo','Hombro','Manga'], rows: [['S','57cm','60cm','20.5cm','56cm'],['M','59cm','62.5cm','22cm','57cm'],['L','61cm','65cm','23.5cm','59cm']] };
+const HOODIE_OVERSIZE: SizeGuideData = { cols: ['Talla','Pecho','Largo','Hombro','Manga'], rows: [['S','62cm','72cm','23cm','55cm'],['M','65cm','74cm','24cm','57cm'],['L','68cm','76.5cm','25cm','59cm']] };
+const PANTALON_FRANELA: SizeGuideData = { cols: ['Talla','Largo','Cintura','Cadera'], rows: [['S','103.5cm','28cm','50cm'],['M','106cm','30cm','51cm'],['L','108cm','32cm','52cm']] };
+
 // ─── GUÍAS DE TALLA ───────────────────────────────────────────────────────────
 
 export const SIZE_GUIDES: Record<string, SizeGuide> = {
@@ -685,8 +693,8 @@ export const SIZE_GUIDES: Record<string, SizeGuide> = {
   },
   '06': {
     byFit: {
-      'Boxy':     { cols: ['Talla','Pecho','Largo','Hombro','Manga'], rows: [['S','57cm','60cm','20.5cm','56cm'],['M','59cm','62.5cm','22cm','57cm'],['L','61cm','65cm','23.5cm','59cm']] },
-      'Oversize': { cols: ['Talla','Pecho','Largo','Hombro','Manga'], rows: [['S','62cm','72cm','23cm','55cm'],['M','65cm','74cm','24cm','57cm'],['L','68cm','76.5cm','25cm','59cm']] }
+      'Boxy':     HOODIE_BOXY,
+      'Oversize': HOODIE_OVERSIZE
     }
   },
   '07': {
@@ -708,9 +716,12 @@ export const SIZE_GUIDES: Record<string, SizeGuide> = {
     }
   },
   '10': {
-    note: 'Medidas del pantalón franela 24/1 (350g). Medidas del hoodie: consulta al pedir.',
-    cols: ['Talla','Largo','Cintura','Cadera'],
-    rows: [['S','103.5cm','28cm','50cm'],['M','106cm','30cm','51cm'],['L','108cm','32cm','52cm']]
+    ...PANTALON_FRANELA,
+    sections: [
+      { title: 'Hoodie Boxy',     ...HOODIE_BOXY },
+      { title: 'Hoodie Oversize', ...HOODIE_OVERSIZE },
+      { title: 'Pantalón',        ...PANTALON_FRANELA }
+    ]
   }
 };
 

@@ -142,6 +142,9 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       .drawer .size-guide-table td { padding: 12px 10px 12px 0; color: #3a3a3a; font-size: 13px; border-bottom: 1px solid var(--g1); }
       .drawer .size-guide-note, .drawer .size-guide-disclaimer { font-size: 12px; color: #8a8a8a; margin: 0 0 12px; }
       .drawer .size-guide-disclaimer { margin-top: 12px; }
+      /* Varios cuadros (Pack Invierno): la aclaración de medidas va una sola vez, al final */
+      .guide-section + .guide-section { margin-top: 36px; }
+      .guide-section:not(:last-child) .size-guide-disclaimer { display: none; }
       @media (max-width: 680px) {
         .drawer-panel { top: auto; height: 86vh; width: 100%; border-radius: 16px 16px 0 0; padding: 32px 22px 40px; transform: translateY(100%); }
         .drawer-title { margin: 8px 0 28px; padding-right: 44px; font-size: 38px; }
@@ -636,8 +639,12 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       } else if (k === 'guia') {
         title = 'Guía de tallas';
         const fit = unitSelections[0].fit;
+        if (guide.sections) {
+          body = guide.sections.map(s => `<section class="guide-section"><p class="drawer-sub">${s.title}</p>${buildGuideTableHtml(s)}</section>`).join('');
+        } else {
         const g = guide.byFit ? (guide.byFit[fit] || Object.values(guide.byFit)[0]) : guide;
         body = (fit && guide.byFit ? `<p class="drawer-sub">Corte ${fit}</p>` : '') + buildGuideTableHtml(g);
+        }
       } else {
         title = 'Envíos y cambios';
         body = filas(pageData.shipping);
@@ -864,7 +871,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       vis.classList.toggle('v916', !!hf || polo916);
       // Escritorio: versión 2:3 (carpeta 2x3/); celular: la 9:16
       const es916 = !!hf || polo916;
-      const a23 = (f) => es916 ? f.replace('/9x16/', '/2x3/') : f;
+      const a23 = (f) => es916 ? f.replace('/9x16/', '/2x3/').replace(/(\/PANTS\/.+\/)sola\.webp/, '$1sola-74.webp') : f; // pantalón solo: 74% del alto
       const foto = (f, alt) => `<picture>${es916 ? `<source media="(min-width: 901px)" srcset="${encodeURI(decodeURI(a23(f)))}">` : ''}<img src="${f}" alt="${alt}"></picture>`;
       let g = vis.querySelector('.pgal');
       if (!g) { g = document.createElement('div'); g.className = 'pgal'; vis.appendChild(g); }
