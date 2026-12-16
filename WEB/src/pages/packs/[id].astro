@@ -846,9 +846,8 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
     const num = (s) => parseInt((s.match(/\/(\d+)\.\w+(\?|$)/) || [])[1] || '0', 10);
     const vieja = m[1] === 'OVERSIZE-20' ? 3 : (m[1] === 'BOXY' && m[2] === 'Verde Botella') ? 0 : 4;
     const resto = fotos.filter(s => num(s) !== vieja).sort((a, b) => num(a) - num(b));
-    // Regular: color corregido el 2026-12-16. Nombre nuevo porque PRODUCTOS/ tiene caché de 1 año.
-    const sola = m[1] === 'REGULAR' ? 'sola-2' : 'sola';
-    return ['/PRODUCTOS/CATALOGO/' + m[1] + '/' + encodeURIComponent(m[2]) + '/' + sola + '.webp'].concat(resto).slice(0, 4);
+    // sola-2: color corregido el 2026-12-16. Nombre nuevo porque PRODUCTOS/ tiene caché de 1 año.
+    return ['/PRODUCTOS/CATALOGO/' + m[1] + '/' + encodeURIComponent(m[2]) + '/sola-2.webp'].concat(resto).slice(0, 4);
   }
 
   (function galeriaPorColor() {
