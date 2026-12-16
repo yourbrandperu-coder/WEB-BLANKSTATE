@@ -188,15 +188,17 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
 
       /* ── FICHA 9:16 (hoodies y pants) ── */
       .product-visual.v916 { aspect-ratio: auto; max-height: none; }
-      /* Escritorio (como Nude Project): ventana fija del alto de la pantalla, ancha; adentro las fotos 9:16
-         una debajo de otra. Con el cursor encima la rueda baja poco a poco (sin saltos) y la página no se mueve;
+      /* Escritorio (como Nude Project): ventana fija del alto de la pantalla; adentro las fotos en 2:3
+         (carpeta 2x3/ de cada color, sacadas del original sin cortar arriba ni abajo; en celular se usa la 9x16/)
+         una debajo de otra, cada una del alto de la ventana para que se vea completa (sin cortar el polo).
+         148px = franja de envíos + menú + ruta: así entra completa desde que se abre la página. Con el cursor encima la rueda baja poco a poco (sin saltos) y la página no se mueve;
          al terminar la última foto sigue bajando la página (y al subir, pasada la primera, sube la página). Afuera del carrusel, la rueda mueve la página. */
       @media (min-width: 901px) {
-        .product-visual.v916 { position: sticky; top: 64px; height: calc(100vh - 64px); margin-top: 0; overflow: visible; background: none; }
+        .product-visual.v916 { --alto: calc(100vh - 148px); position: sticky; top: 80px; height: var(--alto); margin-top: 0; overflow: visible; background: none; }
         .product-visual.v916 > :not(.pgal) { display: none; }
-        .product-visual.v916 .pgal { position: absolute; inset: 0; display: grid; grid-template-columns: 84px min(40vw, calc(100% - 84px)); justify-content: end; background: none; }
+        .product-visual.v916 .pgal { position: absolute; inset: 0; display: grid; grid-template-columns: 84px min(calc(var(--alto) * 2 / 3), calc(100% - 84px)); justify-content: end; background: none; }
         .product-visual.v916 .pgal-track { display: block; height: 100%; overflow-y: auto; scroll-snap-type: none; overscroll-behavior: auto; }
-        .product-visual.v916 .pgal-slide { height: auto; aspect-ratio: 9/16; }
+        .product-visual.v916 .pgal-slide { height: auto; aspect-ratio: 2/3; }
         .v916 .pgal-slide img { object-position: center; }
       }
       @media (max-width: 900px) { .product-visual.v916 { aspect-ratio: 9/16; height: auto; } }
@@ -204,9 +206,17 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       
       @media (max-width: 900px) { .v916 .pgal { grid-template-columns: 1fr; } }
       .v916 .pgal-th { aspect-ratio: 9/16; width: 46px; }
+      @media (min-width: 901px) { .v916 .pgal-th { aspect-ratio: 2/3; } }
+      /* Pantalla ancha: la ruta va al costado de la foto (no le quita alto) y la foto empieza pegada al menú.
+         97px = franja de envíos + menú */
+      @media (min-width: 901px) and (min-aspect-ratio: 3/2) {
+        .product-visual.v916 { --alto: calc(100vh - 97px); }
+        .breadcrumb { position: absolute; z-index: 8; border-bottom: 0; flex-wrap: wrap; row-gap: 4px; padding: 18px 0 0 48px; max-width: calc(53.4vw - (100vh - 97px) * 2 / 3 - 60px); }
+      }
       .v916 .pgal-slide.sola, .v916 .pgal-slide.sola.hf { background: none; }
       .v916 .pgal-slide.sola img, .v916 .pgal-slide.sola.hf img { width: 100%; height: 100%; object-fit: cover; object-position: center; -webkit-mask-image: none; mask-image: none; }
       .v916 .pgal-slide img { object-position: center; }
+      .pgal picture { display: contents; }
       /* Carrusel vertical: la siguiente foto entra desde abajo */
       .v916 .pgal-track { flex-direction: column; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior-y: auto; }
       .v916 .pgal-slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; }
@@ -852,11 +862,15 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       const polo916 = /CATALOGO\/(OVERSIZE-20|BOXY|REGULAR|OVERSIZE|ACID-WASH|DAMA|PIMA SLIM FIT)\//.test(decodeURIComponent(orden[0] || ''));
       const fotos = hf ? hf.map(a916) : (polo916 ? (poloNuevo(orden) || orden).map(a916) : orden);
       vis.classList.toggle('v916', !!hf || polo916);
+      // Escritorio: versión 2:3 (carpeta 2x3/); celular: la 9:16
+      const es916 = !!hf || polo916;
+      const a23 = (f) => es916 ? f.replace('/9x16/', '/2x3/') : f;
+      const foto = (f, alt) => `<picture>${es916 ? `<source media="(min-width: 901px)" srcset="${encodeURI(decodeURI(a23(f)))}">` : ''}<img src="${f}" alt="${alt}"></picture>`;
       let g = vis.querySelector('.pgal');
       if (!g) { g = document.createElement('div'); g.className = 'pgal'; vis.appendChild(g); }
       g.innerHTML = `
-        <div class="pgal-thumbs">${fotos.map((f, i) => `<button class="pgal-th${i === 0 ? ' on' : ''}" data-i="${i}" aria-label="Foto ${i + 1}"><img src="${f}" alt=""></button>`).join('')}</div>
-        <div class="pgal-track">${fotos.map((f, i) => `<div class="pgal-slide${i === 0 ? ' sola' : ''}${i === 0 && hf ? ' hf' + (hf[0].includes('HOODIES-BOXY/') ? ' hf-b' : hf[0].includes('/PANTS/') ? ' hf-p' : ' hf-o') : ''}"><img src="${f}" alt="${PACK.name}"></div>`).join('')}</div>
+        <div class="pgal-thumbs">${fotos.map((f, i) => `<button class="pgal-th${i === 0 ? ' on' : ''}" data-i="${i}" aria-label="Foto ${i + 1}">${foto(f, '')}</button>`).join('')}</div>
+        <div class="pgal-track">${fotos.map((f, i) => `<div class="pgal-slide${i === 0 ? ' sola' : ''}${i === 0 && hf ? ' hf' + (hf[0].includes('HOODIES-BOXY/') ? ' hf-b' : hf[0].includes('/PANTS/') ? ' hf-p' : ' hf-o') : ''}">${foto(f, PACK.name)}</div>`).join('')}</div>
         <div class="pgal-dots">${fotos.map((_, i) => `<i class="${i === 0 ? 'on' : ''}"></i>`).join('')}</div>`;
       const track = g.querySelector('.pgal-track');
       const marcar = (i) => {
@@ -867,32 +881,19 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       const apilado = () => false;
       // Escritorio 9:16: desplazamiento continuo dentro de la ventana del carrusel
       const continuo = () => vis.classList.contains('v916') && window.matchMedia('(min-width: 901px)').matches;
-      // Escritorio: la foto 9:16 es más alta que la pantalla y la prenda está en su
-      // centro, así que salía cortada abajo. Se deja fuera de vista el fondo vacío de
-      // arriba para que la prenda quede centrada en lo que se ve al entrar. La foto
-      // sigue en 9:16. Nunca se corta la prenda: pants empiezan al 10% del alto, el resto al 25%.
-      let corte = 0;
-      const centrarPrenda = () => {
-        const s0 = track.children[0];
-        corte = 0;
-        if (continuo()) {
-          const alto = s0.offsetWidth * 16 / 9;
-          const arriba = vis.getBoundingClientRect().top + window.scrollY; // posición al entrar a la página
-          const visible = Math.min(track.clientHeight, window.innerHeight - Math.min(arriba, 200));
-          const inicio = fotos[0].includes('/PANTS/') ? 0.10 : 0.25;
-          corte = Math.max(0, Math.round(Math.min((alto - visible) / 2, alto * inicio - 24)));
-        }
-        s0.style.marginTop = corte ? -corte + 'px' : '';
-      };
-      centrarPrenda();
-      if (vis._onResize) window.removeEventListener('resize', vis._onResize);
-      vis._onResize = centrarPrenda;
-      window.addEventListener('resize', vis._onResize);
       const ir = (i) => { cur = Math.max(0, Math.min(fotos.length - 1, i)); if (continuo()) { const s = track.children[cur]; track.scrollTo({ top: s.offsetTop - track.offsetTop, behavior: 'smooth' }); marcar(cur); return; } if (apilado()) { const s = track.children[cur]; window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 64, behavior: 'smooth' }); marcar(cur); return; } if (vis.classList.contains('v916')) track.scrollTo({ top: cur * track.clientHeight, behavior: 'smooth' }); else track.scrollTo({ left: cur * track.clientWidth, behavior: 'smooth' }); marcar(cur); };
       // Ruedita del mouse sobre la galería: cambia de foto y no mueve la página
       let acum = 0, espera = false;
+      // Escritorio: al soltar la rueda se acomoda en la foto siguiente (o anterior), para no quedar a medias entre dos
+      let sentido = 0, quieto;
+      const acomodar = () => {
+        if (!continuo()) return;
+        const p = track.scrollTop / (track.children[0].offsetHeight || 1);
+        if (Math.abs(p - Math.round(p)) < 0.01) { sentido = 0; return; }
+        ir(sentido > 0 ? Math.ceil(p) : sentido < 0 ? Math.floor(p) : Math.round(p));
+      };
       g.addEventListener('wheel', (e) => {
-        if (continuo()) return; // rueda nativa: baja poco a poco y, al llegar al final, pasa a la página
+        if (continuo()) { sentido = Math.sign(e.deltaY) || sentido; return; } // rueda nativa: baja poco a poco y, al llegar al final, pasa a la página
         e.preventDefault();
         if (espera) return;
         acum += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -904,7 +905,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
         b.addEventListener('click', () => ir(+b.dataset.i));
         b.addEventListener('mouseenter', () => { if (!continuo()) ir(+b.dataset.i); });
       });
-      track.addEventListener('scroll', () => { if (continuo()) { const h = track.children[0].offsetHeight || 1; const k = Math.min(fotos.length - 1, Math.floor((track.scrollTop + corte + track.clientHeight / 2) / h)); cur = k; marcar(k); return; } const i = vis.classList.contains('v916') ? Math.round(track.scrollTop / track.clientHeight) : Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
+      track.addEventListener('scroll', () => { if (continuo()) { clearTimeout(quieto); quieto = setTimeout(acomodar, 160); const h = track.children[0].offsetHeight || 1; const k = Math.min(fotos.length - 1, Math.floor((track.scrollTop + track.clientHeight / 2) / h)); cur = k; marcar(k); return; } const i = vis.classList.contains('v916') ? Math.round(track.scrollTop / track.clientHeight) : Math.round(track.scrollLeft / track.clientWidth); if (!espera) cur = i; marcar(espera ? cur : i); }, { passive: true });
       // Escritorio 9:16: la miniatura activa sigue a la foto que está en pantalla
       if (vis._onScroll) window.removeEventListener('scroll', vis._onScroll);
       const info = document.getElementById('product-info');
@@ -912,7 +913,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       window.addEventListener('scroll', vis._onScroll, { passive: true });
       vis._onScroll();
       // Zoom: abre el visor con las fotos de este color
-      track.querySelectorAll('img').forEach((img, i) => img.addEventListener('click', () => openLightbox(fotos, i)));
+      track.querySelectorAll('img').forEach((img, i) => img.addEventListener('click', () => openLightbox(continuo() ? fotos.map(a23) : fotos, i)));
     }
     let t2;
     new MutationObserver((muts) => {
