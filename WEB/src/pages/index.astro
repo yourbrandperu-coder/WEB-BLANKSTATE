@@ -359,7 +359,7 @@ const galeriaData = GALERIA.map(g => ({
     <div class="cta-inner">
       <h2 class="cta-title reveal">Elige tu pack.<br>Escríbenos ahora.</h2>
       <p class="cta-sub reveal">Respondemos en minutos.</p>
-      <a href="https://wa.me/51942418379?text=Hola%2C+quiero+ver+los+packs+de+Blankstate.+%C2%BFCu%C3%A1les+tienen+disponibles%3F"
+      <a href="https://wa.me/51942418379?text=Hola%2C+vengo+de+la+web+de+Blankstate+%F0%9F%91%8B%0AQuiero+ver+los+packs.+%C2%BFCu%C3%A1les+tienen+disponibles%3F"
          class="btn-cta-main reveal" target="_blank" rel="noopener">
         Abrir WhatsApp
         <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
@@ -475,7 +475,7 @@ const galeriaData = GALERIA.map(g => ({
           <i>Ver →</i>
         </a>`).join('');
       const prendas = g.prendas.filter(p => p.tipo);
-      const msg = encodeURIComponent(`Hola, vi esta foto en la web y me interesa: ${prendas.map(p => `${p.tipo} ${p.corte} ${p.color}`).join(', ')}. ¿Me mandas info?`);
+      const msg = encodeURIComponent(`Hola, vengo de la web de Blankstate 👋\nVi esta foto y me interesa: ${prendas.map(p => `${p.tipo} ${p.corte} ${p.color}`).join(', ')}. ¿Me mandas info?`);
       document.getElementById('gal-modal-info').innerHTML = `
         <span class="gal-modal-handle">@blankstate.pe</span>
         <p class="gal-modal-cap">${g.cap}</p>
