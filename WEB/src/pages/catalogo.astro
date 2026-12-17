@@ -10,13 +10,14 @@ const packs = [
   { id: '08', slug: 'medium-cotton',name: 'Pack Medium Cotton 280g',desc: '4 polos · Oversize, Boxy y Regular · 15/1 280g', price: 'S/ 100', category: 'camisetas' },
   { id: '09', slug: 'high-cotton',  name: 'Pack High Cotton 320g', desc: '4 polos · Oversize y Boxy · 11/1 320g',          price: 'S/ 110', category: 'camisetas' },
   { id: '06', slug: 'hoodies',      name: 'Pack Hoodies',          desc: '2 hoodies · Boxy y Oversize · Franela 24/1 320g',price: 'S/ 100',  category: 'packs' },
+  { id: '11', slug: 'casaca-zip',   name: 'Casaca Zip',            desc: '1 casaca · Boxy · French Terry 3 hilos 450g',    price: 'S/ 70',  category: 'packs' },
   { id: '10', slug: 'invierno',     name: 'Pack Invierno', desc: 'Hoodie + Pantalón + Polo de regalo · Franela 24/1', price: 'S/ 120', category: 'packs' },
 ];
 ---
 <Layout
   navVariant="editorial"
   title="Catálogo — Blankstate"
-  description="8 packs disponibles. Ropa premium sin logo, precio de fábrica. Lima, Perú."
+  description="9 packs disponibles. Ropa premium sin logo, precio de fábrica. Lima, Perú."
   canonical="https://blankstate-zeta.vercel.app/catalogo"
 >
   <Fragment slot="head">
@@ -92,7 +93,7 @@ const packs = [
   <div class="page-header">
     <div>
       <h1 class="page-title">El catálogo.</h1>
-      <p class="page-subtitle" id="page-subtitle">8 packs disponibles</p>
+      <p class="page-subtitle" id="page-subtitle">9 packs disponibles</p>
     </div>
     <div class="cat-filter" id="cat-filter">
       <a href="/catalogo" data-cat="todos" class="active">Todos</a>
@@ -106,7 +107,7 @@ const packs = [
       {packs.map(p => (
         <a class="pack-card" href={`/packs/${p.slug}`} data-category={p.category}>
           <div class="pack-photo-zone">
-            <img class="pack-photo" src={PACKS[p.id].thumb} alt={p.name} loading="lazy" />
+            {PACKS[p.id].thumb && <img class="pack-photo" src={PACKS[p.id].thumb} alt={p.name} loading="lazy" />}
           </div>
           <div class="pack-card-info">
             <p class="pack-name">{p.name}</p>

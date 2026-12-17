@@ -286,7 +286,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
 
   <!-- PRODUCT PAGE -->
   <main class="product-page" id="product-page">
-    <div class="product-visual" id="product-visual" set:html={visualHtml}></div>
+    <div class:list={["product-visual", !pack.thumb && "v916"]} id="product-visual" set:html={visualHtml}></div>
     <div class="product-info"  id="product-info"  set:html={infoHtml}></div>
   </main>
 
@@ -428,6 +428,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
 
   // ── RENDER VISUAL — COLOR BACKGROUND ──
   function renderVisualColor(pack) {
+    if (!pack.thumb) return; // sin fotos: queda el marco vacío del HTML
     const el = document.getElementById('product-visual');
     const first = pack.swatches[0];
     el.innerHTML = `<div class="visual-color-bg" id="visual-bg" style="background:${first.hex}"><span class="visual-pack-num">${pack.num}</span></div>`;
@@ -769,6 +770,18 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
   currentPack = PACK;
   const waFloat = document.getElementById('wa-float');
   if (waFloat) waFloat.href = PACK.wsp;
+  // El botón de WhatsApp de la ficha lleva lo que el cliente eligió (color, corte y talla de cada prenda)
+  function mensajeWa() {
+    const filas = [...document.querySelectorAll('#product-info .unit-row')].map(row => {
+      const q = (s) => { const el = row.querySelector(s); return el ? el.textContent.trim() : ''; };
+      const partes = [q('.unit-color-name'), q('.unit-fit-btn.active'), q('.unit-size-btn.active') && 'Talla ' + q('.unit-size-btn.active')].filter(Boolean);
+      return '• ' + q('.unit-row-label') + ': ' + partes.join(', ');
+    });
+    return ['Hola, vengo de la web de Blankstate 👋', 'Quiero ' + (/^Pack /.test(PACK.name) ? 'el ' : 'la ') + PACK.name + ' (' + PACK.qty + ') — ' + PACK.price].concat(filas, '', '¿Tienen disponibilidad?').join('\n');
+  }
+  function actualizarWa() { if (waFloat) waFloat.href = 'https://wa.me/51942418379?text=' + encodeURIComponent(mensajeWa()); }
+  document.getElementById('product-info').addEventListener('click', () => setTimeout(actualizarWa, 0));
+  actualizarWa();
 
   if (PACK.colors) {
     renderVisualPhotos(PACK);
@@ -797,6 +810,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
   // la 3; PANTS cambia por color.
   const PRENDA_SOLA = {
     'OVERSIZE-20': 3,
+    'CASACA-ZIP': 1,
     'PANTS': { 'Acero': 3, 'Celeste': 1, 'English Blue': 4, 'Guinda': 4, 'Negro': 3, 'Plomo Escolar': 4, 'Plomo Plata': 1, 'Verde Botella': 4 },
   };
   function ordenarFotos(srcs) {
@@ -810,7 +824,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
     if (!sola) sola = Math.max(...srcs.map(num));
     const first = srcs.filter(s => num(s) === sola);
     const rest = srcs.filter(s => num(s) !== sola).sort((a, b) => num(a) - num(b));
-    return first.concat(rest).slice(0, 4);
+    return first.concat(rest).slice(0, m && m[1] === 'CASACA-ZIP' ? 6 : 4); // la casaca lleva 2 fotos de detalle
   }
 
   // Hoodies: la prenda sola de cada color es la versión nueva (mismo molde en
@@ -852,7 +866,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
 
   (function galeriaPorColor() {
     const vis = document.getElementById('product-visual');
-    if (!vis) return;
+    if (!vis || !PACK.thumb) return;
     let dirActual = '';
     const dirDe = (src) => src.slice(0, src.lastIndexOf('/') + 1);
 
@@ -867,7 +881,7 @@ const infoHtml    = buildInfoHtml(pack, pageData.fits, pageData.disabledFits, pa
       const hf = hoodieNueva(orden) || pantsNueva(orden);
       // Hoodies, pants y polos de todos los packs: en la ficha se usan las versiones 9:16 (carpeta 9x16/ de cada color)
       const a916 = (s) => s.replace(/\/([^/?]+\.webp)(\?.*)?$/, '/9x16/$1');
-      const polo916 = /CATALOGO\/(OVERSIZE-20|BOXY|REGULAR|OVERSIZE|ACID-WASH|DAMA|PIMA SLIM FIT)\//.test(decodeURIComponent(orden[0] || ''));
+      const polo916 = /CATALOGO\/(OVERSIZE-20|BOXY|REGULAR|OVERSIZE|ACID-WASH|DAMA|PIMA SLIM FIT|CASACA-ZIP)\//.test(decodeURIComponent(orden[0] || ''));
       const fotos = hf ? hf.map(a916) : (polo916 ? (poloNuevo(orden) || orden).map(a916) : orden);
       vis.classList.toggle('v916', !!hf || polo916);
       // Escritorio: versión 2:3 (carpeta 2x3/); celular: la 9:16

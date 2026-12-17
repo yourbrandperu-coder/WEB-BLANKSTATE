@@ -28,7 +28,7 @@
   }
 
   function buildMessage(cart) {
-    var lines = ['Hola! Quiero hacer este pedido de Blankstate\n'];
+    var lines = ['Hola, vengo de la web de Blankstate 👋', 'Este es mi pedido:\n'];
     var total = 0;
     cart.forEach(function (item, i) {
       lines.push((i + 1) + '. ' + item.packName + ' (' + item.qty + ') — ' + item.price);

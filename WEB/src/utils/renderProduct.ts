@@ -116,7 +116,12 @@ export function buildBuyBlockHtml(hasGuide: boolean): string {
       <div class="info-rows">${rows.map(([k, t]) => `<button type="button" class="info-row" data-k="${k}"><span>${t}</span><i>+</i></button>`).join('')}</div>`;
 }
 
+// Prenda todavía sin fotos (sin thumb): marco vacío con el mismo formato que las
+// demás fichas. El script cliente de /packs/[id] no lo toca.
+export const VISUAL_VACIO = '<div class="pgal"><div class="pgal-thumbs"></div><div class="pgal-track"><div class="pgal-slide" style="background:#EBEBEB"></div></div></div>';
+
 export function buildVisualColorHtml(pack: Pack): string {
+  if (!pack.thumb) return VISUAL_VACIO;
   const first = pack.swatches![0];
   return `<div class="visual-color-bg" id="visual-bg" style="background:${first.hex}"><span class="visual-pack-num">${pack.num}</span></div>`;
 }

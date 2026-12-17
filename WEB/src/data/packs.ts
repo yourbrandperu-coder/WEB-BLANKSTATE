@@ -54,6 +54,7 @@ export const PACK_DETAILS: Record<string, [string, string][]> = {
   'medium-cotton': [['Tela', 'Jersey 15/1 Medium Cotton'], ['Peso', '280 g. Más densa que un polo de tienda'], ['Al tacto', 'Con estructura y buena caída'], ['Origen', ORIGEN]],
   'high-cotton':   [['Tela', 'Jersey 11/1 High Cotton: el más grueso del catálogo'], ['Peso', '320 g. No se transparenta'], ['Al tacto', 'Con cuerpo y buena caída. Mantiene la forma'], ['Origen', ORIGEN]],
   'invierno':      [['Tela', 'Franela 24/1 reactiva peinada en hoodie y pantalón · polo jersey 20/1 de regalo'], ['Peso', 'Hoodie 320 g · pantalón 350 g · polo 200 g'], ['Al tacto', 'Gruesa y abrigadora. Pantalón de corte recto'], ['Origen', ORIGEN]],
+  'casaca-zip':    [['Tela', 'French Terry 3 hilos, algodón peinado reactivo'], ['Peso', '450 g. Gramaje pesado'], ['Corte', 'Boxy: cuadrado, con hombro caído'], ['Cuello', 'Alto, con medio cierre metálico plateado. Se usa parado o doblado'], ['Acabados', 'Puños y pretina anchos en rib']],
 };
 
 // Envíos y pago (confirmados por Ozzie, 2026-12-03)
@@ -431,6 +432,21 @@ export const PACKS: Record<string, Pack> = {
     ],
     thumb: '/PRODUCTOS/PORTADAS-PACKS/invierno.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+Invierno+(hoodie+%2B+pantal%C3%B3n+%2B+polo+20%2F1+de+regalo+x+S%2F120)'
+  },
+
+  // Se vende por unidad.
+  '11': {
+    num: '11', slug: 'casaca-zip', badge: 'Nuevo',
+    name: 'Casaca Zip',
+    price: 'S/ 70', priceNum: 70, qty: '1 casaca', unitCount: 1, unitLabels: ['Casaca'],
+    desc: 'Casaca de medio cierre en French Terry 3 hilos de 450 g, corte Boxy, color negro. Cuello alto que se usa parado o doblado, hombro caído, puños y pretina en rib.',
+    colorsNote: 'El precio es solo por la casaca.',
+    colors: null,
+    swatches: [
+      { name: 'Negro', hex: '#1a1a1a' }
+    ],
+    thumb: '/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/portada.webp',
+    wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+la+Casaca+Zip+negra+(S%2F+70)'
   }
 };
 
@@ -442,7 +458,8 @@ export const FITS: Record<string, string[]> = {
   '06': ['Boxy', 'Oversize'],
   '08': ['Oversize', 'Boxy', 'Regular'],
   '09': ['Oversize', 'Boxy'],
-  '10': ['Boxy', 'Oversize']
+  '10': ['Boxy', 'Oversize'],
+  '11': ['Boxy']
 };
 
 export const DISABLED_FITS: Record<string, string[]> = {
@@ -643,6 +660,12 @@ export const FIT_PHOTOS: Record<string, Record<string, Record<string, string[]>>
       'Lila 69':       ['/PRODUCTOS/CATALOGO/HOODIES-OVERSIZE/Lila 69/1.webp','/PRODUCTOS/CATALOGO/HOODIES-OVERSIZE/Lila 69/2.webp','/PRODUCTOS/CATALOGO/HOODIES-OVERSIZE/Lila 69/3.webp'],
       'Guinda':        ['/PRODUCTOS/CATALOGO/HOODIES-OVERSIZE/Guinda/1.webp','/PRODUCTOS/CATALOGO/HOODIES-OVERSIZE/Guinda/2.webp','/PRODUCTOS/CATALOGO/HOODIES-OVERSIZE/Guinda/3.webp']
     }
+  },
+  // 1 prenda sola · 2 frente · 3 cuello cerrado · 4 espalda · 5 detalle cuello · 6 detalle puño
+  '11': {
+    'Boxy': {
+      'Negro': ['/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/1.webp','/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/2.webp','/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/3.webp','/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/4.webp','/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/5.webp','/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/6.webp']
+    }
   }
 };
 
@@ -722,12 +745,16 @@ export const SIZE_GUIDES: Record<string, SizeGuide> = {
       { title: 'Hoodie Oversize', ...HOODIE_OVERSIZE },
       { title: 'Pantalón',        ...PANTALON_FRANELA }
     ]
+  },
+  '11': {
+    cols: ['Talla','Pecho','Largo','Hombro','Manga'],
+    rows: [['S','58cm','61cm','19cm','63.5cm'],['M','60.5cm','64cm','19.8cm','65.5cm'],['L','63cm','66.5cm','20.5cm','68.5cm'],['XL','65cm','68.3cm','21.5cm','69.5cm']]
   }
 };
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
 
-export const PACK_ORDER = ['07', '01', '08', '09', '02', '03', '06', '10'];
+export const PACK_ORDER = ['07', '01', '08', '09', '02', '03', '06', '11', '10'];
 
 export function getPackBySlug(slug: string): Pack | undefined {
   return Object.values(PACKS).find(p => p.slug === slug);
