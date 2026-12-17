@@ -479,7 +479,7 @@ export const FIT_PHOTOS: Record<string, Record<string, Record<string, string[]>>
       'Plomo Escolar': ['/PRODUCTOS/CATALOGO/BOXY/Plomo Escolar/1.webp','/PRODUCTOS/CATALOGO/BOXY/Plomo Escolar/2.webp','/PRODUCTOS/CATALOGO/BOXY/Plomo Escolar/3.webp','/PRODUCTOS/CATALOGO/BOXY/Plomo Escolar/4.webp'],
       'Marrón':        ['/PRODUCTOS/CATALOGO/BOXY/Marron/1.webp','/PRODUCTOS/CATALOGO/BOXY/Marron/2.webp','/PRODUCTOS/CATALOGO/BOXY/Marron/3.webp','/PRODUCTOS/CATALOGO/BOXY/Marron/4.webp'],
       'Negro':         ['/PRODUCTOS/CATALOGO/BOXY/Negro/1.webp','/PRODUCTOS/CATALOGO/BOXY/Negro/2.webp','/PRODUCTOS/CATALOGO/BOXY/Negro/3.webp','/PRODUCTOS/CATALOGO/BOXY/Negro/4.webp'],
-      'Mauve':         ['/PRODUCTOS/CATALOGO/BOXY/Mauve/v2/1.webp','/PRODUCTOS/CATALOGO/BOXY/Mauve/v2/2.webp','/PRODUCTOS/CATALOGO/BOXY/Mauve/v2/3.webp','/PRODUCTOS/CATALOGO/BOXY/Mauve/v2/4.webp'],
+      'Mauve':         ['/PRODUCTOS/CATALOGO/BOXY/Mauve/1.webp','/PRODUCTOS/CATALOGO/BOXY/Mauve/2.webp','/PRODUCTOS/CATALOGO/BOXY/Mauve/3.webp','/PRODUCTOS/CATALOGO/BOXY/Mauve/4.webp'],
       'Celeste':       ['/PRODUCTOS/CATALOGO/BOXY/Celeste/1.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/2.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/3.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/4.webp'],
       'English Blue':  ['/PRODUCTOS/CATALOGO/BOXY/English Blue/1.webp','/PRODUCTOS/CATALOGO/BOXY/English Blue/2.webp','/PRODUCTOS/CATALOGO/BOXY/English Blue/3.webp','/PRODUCTOS/CATALOGO/BOXY/English Blue/4.webp'],
       'Acero':         ['/PRODUCTOS/CATALOGO/BOXY/Acero/1.webp','/PRODUCTOS/CATALOGO/BOXY/Acero/2.webp','/PRODUCTOS/CATALOGO/BOXY/Acero/3.webp','/PRODUCTOS/CATALOGO/BOXY/Acero/4.webp']
@@ -564,7 +564,7 @@ export const FIT_PHOTOS: Record<string, Record<string, Record<string, string[]>>
       'Plomo Escolar': ['/PRODUCTOS/CATALOGO/BOXY/Plomo Escolar/1.webp','/PRODUCTOS/CATALOGO/BOXY/Plomo Escolar/2.webp','/PRODUCTOS/CATALOGO/BOXY/Plomo Escolar/3.webp','/PRODUCTOS/CATALOGO/BOXY/Plomo Escolar/4.webp'],
       'Marrón':        ['/PRODUCTOS/CATALOGO/BOXY/Marron/1.webp','/PRODUCTOS/CATALOGO/BOXY/Marron/2.webp','/PRODUCTOS/CATALOGO/BOXY/Marron/3.webp','/PRODUCTOS/CATALOGO/BOXY/Marron/4.webp'],
       'Verde Botella': ['/PRODUCTOS/CATALOGO/BOXY/Verde Botella/1.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Botella/2.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Botella/3.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Botella/4.webp'],
-      'Verde Militar': ['/PRODUCTOS/CATALOGO/BOXY/Verde Militar/v2/1.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/v2/2.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/v2/3.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/v2/4.webp'],
+      'Verde Militar': ['/PRODUCTOS/CATALOGO/BOXY/Verde Militar/1.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/2.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/3.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/4.webp'],
       'Celeste':       ['/PRODUCTOS/CATALOGO/BOXY/Celeste/1.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/2.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/3.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/4.webp'],
       'Blanco':        ['/PRODUCTOS/CATALOGO/BOXY/Blanco/1.webp','/PRODUCTOS/CATALOGO/BOXY/Blanco/2.webp','/PRODUCTOS/CATALOGO/BOXY/Blanco/3.webp','/PRODUCTOS/CATALOGO/BOXY/Blanco/4.webp'],
       'PPT':           ['/PRODUCTOS/CATALOGO/BOXY/PPT/1.webp','/PRODUCTOS/CATALOGO/BOXY/PPT/2.webp','/PRODUCTOS/CATALOGO/BOXY/PPT/3.webp','/PRODUCTOS/CATALOGO/BOXY/PPT/4.webp'],
@@ -615,7 +615,7 @@ export const FIT_PHOTOS: Record<string, Record<string, Record<string, string[]>>
       'Beige Claro':   ['/PRODUCTOS/CATALOGO/BOXY/Beige Claro/1.webp','/PRODUCTOS/CATALOGO/BOXY/Beige Claro/2.webp','/PRODUCTOS/CATALOGO/BOXY/Beige Claro/3.webp','/PRODUCTOS/CATALOGO/BOXY/Beige Claro/4.webp'],
       'Celeste':       ['/PRODUCTOS/CATALOGO/BOXY/Celeste/1.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/2.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/3.webp','/PRODUCTOS/CATALOGO/BOXY/Celeste/4.webp'],
       'Verde Botella': ['/PRODUCTOS/CATALOGO/BOXY/Verde Botella/1.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Botella/2.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Botella/3.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Botella/4.webp'],
-      'Verde Militar': ['/PRODUCTOS/CATALOGO/BOXY/Verde Militar/v2/1.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/v2/2.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/v2/3.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/v2/4.webp'],
+      'Verde Militar': ['/PRODUCTOS/CATALOGO/BOXY/Verde Militar/1.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/2.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/3.webp','/PRODUCTOS/CATALOGO/BOXY/Verde Militar/4.webp'],
       'Guinda':        ['/PRODUCTOS/CATALOGO/BOXY/Guinda/1.webp','/PRODUCTOS/CATALOGO/BOXY/Guinda/2.webp','/PRODUCTOS/CATALOGO/BOXY/Guinda/3.webp','/PRODUCTOS/CATALOGO/BOXY/Guinda/4.webp']
     }
   },
