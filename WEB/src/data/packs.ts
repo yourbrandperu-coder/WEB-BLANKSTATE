@@ -158,7 +158,7 @@ export const PACKS: Record<string, Pack> = {
         { name: 'Guinda',        hex: '#601822' }
       ]
     },
-    thumb: '/PRODUCTOS/CATALOGO/OVERSIZE-20/Negro/1.webp',
+    thumb: '/PRODUCTOS/CATALOGO/OVERSIZE-20/Negro/2x3/1.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+B%C3%A1sicos+(5+polos+x+S%2F100)'
   },
 
@@ -182,7 +182,7 @@ export const PACKS: Record<string, Pack> = {
       { name: 'Verde Manzana', hex: '#7DB868' },
       { name: 'Rosado',        hex: '#f9a8d4' }
     ],
-    thumb: '/PRODUCTOS/CATALOGO/DAMA/Negro/1.webp',
+    thumb: '/PRODUCTOS/CATALOGO/DAMA/Negro/2x3/1.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+Dama+(6+polos+x+S%2F100)'
   },
 
@@ -207,7 +207,7 @@ export const PACKS: Record<string, Pack> = {
       { name: 'Turquesa',    hex: '#4E9FBF', photos: ['/PRODUCTOS/CATALOGO/ACID-WASH/TURQUEZA/1.webp','/PRODUCTOS/CATALOGO/ACID-WASH/TURQUEZA/2.webp','/PRODUCTOS/CATALOGO/ACID-WASH/TURQUEZA/3.webp','/PRODUCTOS/CATALOGO/ACID-WASH/TURQUEZA/4.webp'] },
       { name: 'Naranja',     hex: '#E8640A', photos: ['/PRODUCTOS/CATALOGO/ACID-WASH/NARANJA/1.webp','/PRODUCTOS/CATALOGO/ACID-WASH/NARANJA/2.webp','/PRODUCTOS/CATALOGO/ACID-WASH/NARANJA/3.webp','/PRODUCTOS/CATALOGO/ACID-WASH/NARANJA/4.webp'] }
     ],
-    thumb: '/PRODUCTOS/CATALOGO/ACID-WASH/NEGRO/1.webp',
+    thumb: '/PRODUCTOS/CATALOGO/ACID-WASH/NEGRO/2x3/1.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+Acid+Wash+(5+polos+x+S%2F110)'
   },
 
@@ -252,7 +252,7 @@ export const PACKS: Record<string, Pack> = {
         { name: 'Guinda',        hex: '#7c1d2e' }
       ]
     },
-    thumb: '/PRODUCTOS/CATALOGO/HOODIES-BOXY/Negro/1.webp',
+    thumb: '/PRODUCTOS/CATALOGO/HOODIES-BOXY/Negro/2x3/1.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+Hoodies+(2+hoodies+x+S%2F100)'
   },
 
@@ -273,7 +273,7 @@ export const PACKS: Record<string, Pack> = {
         photos: ['/PRODUCTOS/CATALOGO/PIMA%20SLIM%20FIT/NEGRO/1.webp','/PRODUCTOS/CATALOGO/PIMA%20SLIM%20FIT/NEGRO/2.webp','/PRODUCTOS/CATALOGO/PIMA%20SLIM%20FIT/NEGRO/3.webp','/PRODUCTOS/CATALOGO/PIMA%20SLIM%20FIT/NEGRO/4.webp']
       }
     ],
-    thumb: '/PRODUCTOS/CATALOGO/PIMA%20SLIM%20FIT/AZUL/1.webp',
+    thumb: '/PRODUCTOS/CATALOGO/PIMA%20SLIM%20FIT/AZUL/2x3/1.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+Pima+Slim+Fit+(2+polos+x+S%2F70)'
   },
 
@@ -344,7 +344,7 @@ export const PACKS: Record<string, Pack> = {
         { name: 'Acero',         hex: '#162640' }
       ]
     },
-    thumb: '/PRODUCTOS/CATALOGO/OVERSIZE/NEGRO/1.webp',
+    thumb: '/PRODUCTOS/CATALOGO/OVERSIZE/NEGRO/2x3/1.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+Medium+Cotton+280g+(4+polos+x+S%2F100)'
   },
 
@@ -369,7 +369,7 @@ export const PACKS: Record<string, Pack> = {
       { name: 'Verde Militar', hex: '#a5ab96' },
       { name: 'Guinda',        hex: '#601822' }
     ],
-    thumb: '/PRODUCTOS/CATALOGO/BOXY/Negro/1.webp',
+    thumb: '/PRODUCTOS/CATALOGO/BOXY/Negro/2x3/1.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+High+Cotton+320g+(4+polos+x+S%2F110)'
   },
 
@@ -430,7 +430,7 @@ export const PACKS: Record<string, Pack> = {
         { name: 'Guinda',        hex: '#7c1d2e' }
       ]
     ],
-    thumb: '/PRODUCTOS/PORTADAS-PACKS/invierno.webp',
+    thumb: '/PRODUCTOS/PORTADAS-PACKS/invierno-2x3.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+el+Pack+Invierno+(hoodie+%2B+pantal%C3%B3n+%2B+polo+20%2F1+de+regalo+x+S%2F120)'
   },
 
@@ -445,7 +445,7 @@ export const PACKS: Record<string, Pack> = {
     swatches: [
       { name: 'Negro', hex: '#1a1a1a' }
     ],
-    thumb: '/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/portada.webp',
+    thumb: '/PRODUCTOS/CATALOGO/CASACA-ZIP/Negro/portada-2x3.webp',
     wsp: 'https://wa.me/51942418379?text=Hola%2C+quiero+la+Casaca+Zip+negra+(S%2F+70)'
   }
 };
